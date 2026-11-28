@@ -1140,23 +1140,31 @@
 
     .score-meta {
       line-height: 1.25;
+      min-width: 0;
     }
 
     .score-name {
       font-weight: 800;
       font-size: 0.95rem;
       color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 120px;
     }
 
     .score-caps {
       font-size: 0.76rem;
       color: var(--text-muted);
       font-weight: 600;
+      white-space: nowrap;
     }
 
     .score-center {
       text-align: center;
-      padding: 0 12px;
+      padding: 0 8px;
+      min-width: 0;
+      flex: 1 1 auto;
     }
 
     .move-badge {
@@ -1175,6 +1183,19 @@
       color: var(--text-muted);
       font-weight: 700;
       margin-top: 3px;
+      min-height: 1.25em;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Full-Screen Scroll Lock Mode (Prevents accidental page scrolling during game/recording) */
+    html.kifu-scroll-locked,
+    body.kifu-scroll-locked {
+      overflow: hidden !important;
+      overscroll-behavior: none !important;
+      touch-action: none !important;
     }
 
     /* Board Canvas Wrapper */
@@ -1188,8 +1209,17 @@
       box-shadow: inset 0 2px 10px rgba(0,0,0,0.18), 0 6px 20px rgba(44, 34, 30, 0.1);
       overflow: hidden;
       position: relative;
-      touch-action: manipulation;
-      transition: max-width 0.25s ease;
+      touch-action: none;
+      overscroll-behavior: contain;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: max-width 0.25s ease, box-shadow 0.18s ease;
+    }
+
+    .board-wrapper.is-aiming {
+      box-shadow: inset 0 2px 10px rgba(0,0,0,0.18), 0 0 0 3px rgba(245, 158, 11, 0.55), 0 8px 24px rgba(44, 34, 30, 0.14);
     }
 
     .kifu-app-grid.board-zoomed .board-wrapper {
@@ -1201,6 +1231,11 @@
       height: 100%;
       display: block;
       cursor: pointer;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
     /* Pass & Game-Over Overlay Notice */
@@ -2275,9 +2310,10 @@
                 </div>
               </div>
 
-              <!-- Top Right Controls: Stone Faces + Enlarge Board + Sound -->
+              <!-- Top Right Controls: Stone Faces + Lock Screen + Enlarge Board + Sound -->
               <div class="top-ctrl-btns">
                 <button type="button" id="faceToggleBtn" class="snd-toggle-btn zoom-active" onclick="toggleStoneFaces()">😊 Faces: ON</button>
+                <button type="button" id="lockScrollBtn" class="snd-toggle-btn" onclick="toggleScrollLock()" aria-pressed="false">🔓 Lock Screen</button>
                 <button type="button" id="zoomBoardBtn" class="snd-toggle-btn" onclick="toggleBoardZoom()">🔍 Enlarge Board</button>
                 <button type="button" id="sndBtn" class="snd-toggle-btn" onclick="toggleSound()">🔊 Sound</button>
               </div>
@@ -2303,7 +2339,7 @@
                   <button type="button" class="snd-toggle-btn" onclick="stepPuzzle(1)" id="pzNextBtn">Next ➡️</button>
                 </div>
               </div>
-              <div id="puzzlePromptText" style="font-size: 0.92rem; font-weight: 700; color: var(--text-main);">
+              <div id="puzzlePromptText" style="font-size: 0.92rem; font-weight: 700; color: var(--text-main); min-height: 2.9em; line-height: 1.45;">
                 🎯 Black to play: Find the key point!
               </div>
             </div>
@@ -2536,6 +2572,7 @@
           setTimeout(resizeBoardCanvas, 40);
         }
       } else {
+        if (typeof setScrollLock === 'function') setScrollLock(false, true);
         kifuEl.classList.remove('active-view');
         homeEl.classList.add('active-view');
         tabKifu.classList.remove('active');
@@ -3094,6 +3131,8 @@
     // Move Marker Mode: 'last' (Red circle on last move) | 'lastNum' (Number on last move) | 'all' (All numbers)
     let markMode = 'last';
     let isBoardZoomed = false;
+    let isScrollLocked = false;
+    let isTouchAiming = false;
     let showStoneFaces = true;
     let libertyGrid = [];
 
@@ -3340,6 +3379,10 @@
         zoomOutBtn: "🗗 Split View",
         zoomInToast: "🔍 Large Board Mode enabled (Press ESC or click again to exit)",
         zoomOutToast: "🗗 Split View restored",
+        lockBtnOff: "🔓 Lock Screen",
+        lockBtnOn: "🔒 Locked",
+        lockOnToast: "🔒 Screen locked (Tap again or ESC to unlock)",
+        lockOffToast: "🔓 Screen unlocked",
         blackDefault: "Black",
         whiteDefault: "White",
         blackTurn: "⚫ Black to play",
@@ -3413,6 +3456,10 @@
         zoomOutBtn: "🗗 恢复分栏",
         zoomInToast: "🔍 已开启大棋盘模式（可按 ESC 或再次点击按钮恢复分栏）",
         zoomOutToast: "🗗 已恢复双栏视图（右侧可查看 SGF 棋谱）",
+        lockBtnOff: "🔓 锁定画面",
+        lockBtnOn: "🔒 画面已锁",
+        lockOnToast: "🔒 画面已锁定（再次点击或按 ESC 解锁）",
+        lockOffToast: "🔓 已解除画面锁定",
         blackDefault: "黑棋",
         whiteDefault: "白棋",
         blackTurn: "⚫ 黑方落子",
@@ -3524,9 +3571,72 @@
       showToast(isBoardZoomed ? kt("zoomInToast") : kt("zoomOutToast"));
     }
 
+    function updateLockBtnUI() {
+      const btn = document.getElementById('lockScrollBtn');
+      if (!btn) return;
+      btn.innerText = isScrollLocked ? kt("lockBtnOn") : kt("lockBtnOff");
+      btn.classList.toggle('zoom-active', isScrollLocked);
+      btn.setAttribute('aria-pressed', isScrollLocked ? 'true' : 'false');
+    }
+
+    function shouldAllowLockedScrollTarget(target) {
+      if (!target || !target.closest) return false;
+      return Boolean(target.closest('textarea, select, input[type="range"]'));
+    }
+
+    function onLockedTouchMove(e) {
+      if (!isScrollLocked) return;
+      if (shouldAllowLockedScrollTarget(e.target)) return;
+      e.preventDefault();
+    }
+
+    function onLockedWheel(e) {
+      if (!isScrollLocked) return;
+      if (e.target && e.target.closest && e.target.closest('textarea')) return;
+      e.preventDefault();
+    }
+
+    function setScrollLock(locked, silent = false) {
+      const nextState = Boolean(locked);
+      if (isScrollLocked === nextState) {
+        updateLockBtnUI();
+        return;
+      }
+      isScrollLocked = nextState;
+
+      if (isScrollLocked) {
+        const boardWrap = canvas.parentElement;
+        if (boardWrap && typeof boardWrap.scrollIntoView === 'function') {
+          boardWrap.scrollIntoView({ behavior: 'auto', block: 'center' });
+        }
+        document.documentElement.classList.add('kifu-scroll-locked');
+        document.body.classList.add('kifu-scroll-locked');
+        document.addEventListener('touchmove', onLockedTouchMove, { passive: false });
+        document.addEventListener('wheel', onLockedWheel, { passive: false });
+      } else {
+        document.documentElement.classList.remove('kifu-scroll-locked');
+        document.body.classList.remove('kifu-scroll-locked');
+        document.removeEventListener('touchmove', onLockedTouchMove, { passive: false });
+        document.removeEventListener('wheel', onLockedWheel, { passive: false });
+      }
+
+      updateLockBtnUI();
+      if (!silent) {
+        showToast(isScrollLocked ? kt("lockOnToast") : kt("lockOffToast"));
+      }
+    }
+
+    function toggleScrollLock() {
+      setScrollLock(!isScrollLocked, false);
+    }
+
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && isBoardZoomed && currentView === 'kifu') {
-        toggleBoardZoom();
+      if (e.key === 'Escape' && currentView === 'kifu') {
+        if (isScrollLocked) {
+          setScrollLock(false, false);
+        } else if (isBoardZoomed) {
+          toggleBoardZoom();
+        }
       }
     });
 
@@ -3636,6 +3746,7 @@
       if (pzNext) pzNext.innerText = kt("pzNextBtn");
 
       updateFaceBtnUI();
+      updateLockBtnUI();
       updateZoomBtnUI();
       updateAutoPlayBtnUI();
       updateMarkBtnUI();
@@ -4011,7 +4122,7 @@
         }
       }
 
-      // Hover Ghost Stone
+      // Hover Ghost Stone & Touch Slide-to-Aim Crosshair
       if (hoverCoord && !isAnimating && !isAIThinking && !(vsAI && nextTurnColor() === aiColor)) {
         const hx = hoverCoord.x, hy = hoverCoord.y;
         const turnCol = isPuzzleMode ? 1 : nextTurnColor();
@@ -4020,10 +4131,59 @@
           const cy = MARGIN + hy * GRID_SIZE;
           const r = GRID_SIZE * 0.44;
           ctx.save();
+          if (isTouchAiming) {
+            const minPos = MARGIN;
+            const maxPos = MARGIN + (BOARD_SIZE - 1) * GRID_SIZE;
+            ctx.strokeStyle = "rgba(217, 119, 6, 0.55)";
+            ctx.lineWidth = Math.max(1.8, canvas.width * 0.003);
+            ctx.setLineDash([6, 4]);
+            ctx.beginPath();
+            ctx.moveTo(minPos, cy);
+            ctx.lineTo(maxPos, cy);
+            ctx.moveTo(cx, minPos);
+            ctx.lineTo(cx, maxPos);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
           ctx.beginPath();
           ctx.arc(cx, cy, r, 0, 2 * Math.PI);
-          ctx.fillStyle = turnCol === 1 ? "rgba(25, 20, 18, 0.38)" : "rgba(255, 255, 255, 0.55)";
+          ctx.fillStyle = turnCol === 1
+            ? (isTouchAiming ? "rgba(25, 20, 18, 0.62)" : "rgba(25, 20, 18, 0.38)")
+            : (isTouchAiming ? "rgba(255, 255, 255, 0.80)" : "rgba(255, 255, 255, 0.55)");
           ctx.fill();
+          if (isTouchAiming) {
+            ctx.beginPath();
+            ctx.arc(cx, cy, r * 1.28, 0, 2 * Math.PI);
+            ctx.strokeStyle = "rgba(217, 119, 6, 0.92)";
+            ctx.lineWidth = Math.max(2.4, GRID_SIZE * 0.075);
+            ctx.stroke();
+
+            const coordLabel = COLS_LABEL[hx] + String(BOARD_SIZE - hy);
+            const pillFont = Math.max(14, Math.min(20, canvas.width * 0.032));
+            ctx.font = `800 ${pillFont}px sans-serif`;
+            const tw = ctx.measureText(coordLabel).width;
+            const pw = tw + 18;
+            const ph = pillFont + 10;
+            const offsetDir = hy <= 1 ? 1 : -1;
+            const px = Math.max(pw / 2 + 8, Math.min(canvas.width - pw / 2 - 8, cx));
+            const py = cy + offsetDir * Math.max(r * 2.1, ph * 1.15);
+            const rx = px - pw / 2;
+            const ry = py - ph / 2;
+            const rad = ph / 2;
+            ctx.beginPath();
+            ctx.moveTo(rx + rad, ry);
+            ctx.arcTo(rx + pw, ry, rx + pw, ry + ph, rad);
+            ctx.arcTo(rx + pw, ry + ph, rx, ry + ph, rad);
+            ctx.arcTo(rx, ry + ph, rx, ry, rad);
+            ctx.arcTo(rx, ry, rx + pw, ry, rad);
+            ctx.closePath();
+            ctx.fillStyle = "rgba(180, 83, 9, 0.94)";
+            ctx.fill();
+            ctx.fillStyle = "#FFFFFF";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(coordLabel, px, py + 1);
+          }
           ctx.restore();
         }
       }
@@ -4251,45 +4411,32 @@
       }
     }
 
-    function getBoardCoordFromEvent(e) {
+    function getBoardCoordFromClient(clientX, clientY) {
       const rect = canvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return null;
       const scaleX = canvas.width / rect.width;
       const scaleY = canvas.height / rect.height;
-      const x = Math.round(((e.clientX - rect.left) * scaleX - MARGIN) / GRID_SIZE);
-      const y = Math.round(((e.clientY - rect.top) * scaleY - MARGIN) / GRID_SIZE);
+      const gx = ((clientX - rect.left) * scaleX - MARGIN) / GRID_SIZE;
+      const gy = ((clientY - rect.top) * scaleY - MARGIN) / GRID_SIZE;
+      if (gx < -0.5 || gx > BOARD_SIZE - 0.5 || gy < -0.5 || gy > BOARD_SIZE - 0.5) {
+        return null;
+      }
+      const x = Math.round(gx);
+      const y = Math.round(gy);
       if (x >= 0 && x < BOARD_SIZE && y >= 0 && y < BOARD_SIZE) {
         return { x, y };
       }
       return null;
     }
 
-    canvas.addEventListener('mousemove', (e) => {
-      if (isAnimating || isAIThinking) return;
-      const pt = getBoardCoordFromEvent(e);
-      if (!pt) {
-        if (hoverCoord) { hoverCoord = null; drawBoard(); }
-        return;
-      }
-      if (!hoverCoord || hoverCoord.x !== pt.x || hoverCoord.y !== pt.y) {
-        hoverCoord = pt;
-        drawBoard();
-      }
-    });
+    function getBoardCoordFromEvent(e) {
+      return getBoardCoordFromClient(e.clientX, e.clientY);
+    }
 
-    canvas.addEventListener('mouseleave', () => {
-      if (hoverCoord) {
-        hoverCoord = null;
-        drawBoard();
-      }
-    });
-
-    canvas.addEventListener('click', (e) => {
+    function placeBoardStoneAt(pt) {
+      if (!pt) return;
       if (isAnimating) stopAutoPlay();
       if (isAIThinking) return;
-
-      const pt = getBoardCoordFromEvent(e);
-      if (!pt) return;
 
       // 闯关题库模式专属判题拦截
       if (isPuzzleMode) {
@@ -4303,6 +4450,137 @@
           triggerAI();
         }
       }
+    }
+
+    let activePointerId = null;
+    let activePointerType = null;
+    let pointerDownMeta = null;
+    let lastPointerUpTime = 0;
+
+    function resetTouchAimState() {
+      isTouchAiming = false;
+      activePointerId = null;
+      activePointerType = null;
+      pointerDownMeta = null;
+      if (canvas.parentElement) {
+        canvas.parentElement.classList.remove('is-aiming');
+      }
+    }
+
+    // 阻止在棋盘区域内滑动手指触发页面上下滚动或下拉刷新（兼容 iOS Safari / Android Chrome）
+    canvas.addEventListener('touchmove', (e) => {
+      if (e.cancelable) e.preventDefault();
+    }, { passive: false });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (isAnimating) stopAutoPlay();
+      if (isAIThinking) return;
+      if (activePointerId !== null) return;
+
+      activePointerId = e.pointerId;
+      activePointerType = e.pointerType || 'mouse';
+      const pt = getBoardCoordFromEvent(e);
+      pointerDownMeta = { x: e.clientX, y: e.clientY, pt };
+
+      if (canvas.setPointerCapture) {
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+
+      if (activePointerType === 'touch' || activePointerType === 'pen') {
+        isTouchAiming = true;
+        if (canvas.parentElement) {
+          canvas.parentElement.classList.add('is-aiming');
+        }
+        hoverCoord = pt;
+        drawBoard();
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (isAnimating || isAIThinking) return;
+
+      if (activePointerId === e.pointerId && isTouchAiming) {
+        const pt = getBoardCoordFromEvent(e);
+        if (!pt) {
+          if (hoverCoord) { hoverCoord = null; drawBoard(); }
+          return;
+        }
+        if (!hoverCoord || hoverCoord.x !== pt.x || hoverCoord.y !== pt.y) {
+          hoverCoord = pt;
+          drawBoard();
+        }
+        return;
+      }
+
+      if (e.pointerType === 'mouse' && activePointerId === null) {
+        const pt = getBoardCoordFromEvent(e);
+        if (!pt) {
+          if (hoverCoord) { hoverCoord = null; drawBoard(); }
+          return;
+        }
+        if (!hoverCoord || hoverCoord.x !== pt.x || hoverCoord.y !== pt.y) {
+          hoverCoord = pt;
+          drawBoard();
+        }
+      }
+    });
+
+    canvas.addEventListener('pointerup', (e) => {
+      if (activePointerId !== e.pointerId) return;
+
+      const wasTouchAim = isTouchAiming;
+      const downMeta = pointerDownMeta;
+      const pt = getBoardCoordFromEvent(e);
+
+      if (canvas.releasePointerCapture) {
+        try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+      }
+
+      resetTouchAimState();
+      lastPointerUpTime = performance.now();
+
+      if (wasTouchAim) {
+        // 触屏：松手时在棋盘有效交叉点内才落子；拖出棋盘外松手则自动取消
+        hoverCoord = null;
+        if (pt) {
+          placeBoardStoneAt(pt);
+        } else {
+          drawBoard();
+        }
+        return;
+      }
+
+      // 鼠标：防止明显拖拽误触（拖出棋盘或拖离超过 14px 且不在同一交叉点则取消）
+      if (!pt) return;
+      const dragDist = downMeta ? Math.hypot(e.clientX - downMeta.x, e.clientY - downMeta.y) : 0;
+      const samePoint = downMeta && downMeta.pt && downMeta.pt.x === pt.x && downMeta.pt.y === pt.y;
+      if (samePoint || dragDist <= 14) {
+        placeBoardStoneAt(pt);
+      }
+    });
+
+    canvas.addEventListener('pointercancel', (e) => {
+      if (activePointerId !== e.pointerId) return;
+      resetTouchAimState();
+      if (hoverCoord) {
+        hoverCoord = null;
+      }
+      drawBoard();
+    });
+
+    canvas.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'mouse' && !isTouchAiming && hoverCoord) {
+        hoverCoord = null;
+        drawBoard();
+      }
+    });
+
+    // 兼容无 PointerEvent 触发的程序化 click 调用（避免与 pointerup 重复落子）
+    canvas.addEventListener('click', (e) => {
+      if (performance.now() - lastPointerUpTime < 450) return;
+      const pt = getBoardCoordFromEvent(e);
+      if (pt) placeBoardStoneAt(pt);
     });
 
     function updateUI() {
@@ -5837,6 +6115,7 @@
       build100Puzzles();
       initGameEngine(9);
       updateFaceBtnUI();
+      updateLockBtnUI();
       updateMarkBtnUI();
       updateZoomBtnUI();
       updateNavTooltips();
