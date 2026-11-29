@@ -3394,7 +3394,7 @@
         aiLoading: "⏳ Loading AI (~20MB first time)...",
         aiReady: "✅ AI Ready! Black plays first",
         aiLoadErr: "AI model fallback to lightweight mode.",
-        aiSmallBoardNotice: "ℹ️ KataGo neural net activates on 9x9+ boards; 5x5 / 7x7 uses lightweight AI.",
+        aiSmallBoardNotice: "ℹ️ KataGo neural net activates on 9x9+ boards; 5x5 / 7x7 uses graded tactical search AI (Lv.1–5).",
         estAnalyzing: "⏳ Analyzing score & winrate...",
         estEven: "⚖️ Even Game (Half-point margin)",
         estBlackLead: "⚫ Black leads by ~{n} pts",
@@ -3471,7 +3471,7 @@
         aiLoading: "⏳ 首次加载神经网络约20MB...",
         aiReady: "✅ AI 已就绪，请执黑先行",
         aiLoadErr: "AI 模型加载失败，已自动切换为轻量陪练模式。",
-        aiSmallBoardNotice: "ℹ️ KataGo 神经网络适用于 9路及以上棋盘；5路/7路小棋盘使用轻量陪练 AI。",
+        aiSmallBoardNotice: "ℹ️ KataGo 神经网络适用于 9路及以上棋盘；5路/7路小棋盘已启用 5 档分级战术搜索 AI。",
         estAnalyzing: "⏳ 正在分析目数与胜率...",
         estEven: "⚖️ 局势均势（半目胜负）",
         estBlackLead: "⚫ 黑棋领先约 {n} 目",
@@ -4001,27 +4001,35 @@
       return moves[curMove - 1].c === 1 ? 2 : 1;
     }
 
-    function simulateMove(x, y, color) {
+    function simulateMove(x, y, color, srcBoard = board, srcKo = koPoint) {
       if (x < 0 || x >= BOARD_SIZE || y < 0 || y >= BOARD_SIZE) return { legal: false };
-      if (board[y][x] !== 0) return { legal: false };
-      if (koPoint && koPoint.x === x && koPoint.y === y) return { legal: false };
+      if (srcBoard[y][x] !== 0) return { legal: false };
+      if (srcKo && srcKo.x === x && srcKo.y === y) return { legal: false };
 
-      let tempBoard = board.map(row => [...row]);
+      let tempBoard = srcBoard.map(row => row.slice());
       tempBoard[y][x] = color;
       const opponent = color === 1 ? 2 : 1;
       let capturedCount = 0;
+      let lastCaptured = null;
       let atariBonus = 0;
+      let atariGroupCount = 0;
+      const seenOpp = new Set();
       const dirs = [[0,1], [1,0], [0,-1], [-1,0]];
 
       for (let [dx, dy] of dirs) {
         let nx = x + dx, ny = y + dy;
         if (nx >= 0 && nx < BOARD_SIZE && ny >= 0 && ny < BOARD_SIZE && tempBoard[ny][nx] === opponent) {
+          const nKey = ny * BOARD_SIZE + nx;
+          if (seenOpp.has(nKey)) continue;
           let oppGrp = getGroupAndLiberties(tempBoard, nx, ny, opponent);
+          for (let p of oppGrp.stones) seenOpp.add(p.y * BOARD_SIZE + p.x);
           if (oppGrp.liberties === 0) {
             capturedCount += oppGrp.stones.length;
+            if (oppGrp.stones.length === 1) lastCaptured = oppGrp.stones[0];
             oppGrp.stones.forEach(p => tempBoard[p.y][p.x] = 0);
           } else if (oppGrp.liberties === 1) {
             atariBonus += oppGrp.stones.length;
+            atariGroupCount++;
           }
         }
       }
@@ -4029,11 +4037,19 @@
       let myGrp = getGroupAndLiberties(tempBoard, x, y, color);
       if (myGrp.liberties === 0 && capturedCount === 0) return { legal: false };
 
+      const nextKo = (capturedCount === 1 && myGrp.stones.length === 1 && myGrp.liberties === 1)
+        ? lastCaptured
+        : null;
+
       return {
         legal: true,
         capturedCount,
         atariBonus,
-        myLiberties: myGrp.liberties
+        atariGroupCount,
+        myLiberties: myGrp.liberties,
+        myGroupSize: myGrp.stones.length,
+        tempBoard,
+        nextKo
       };
     }
 
@@ -4660,7 +4676,7 @@
     }
 
     function undoMove() {
-      if (curMove === 0 || isAIThinking) return;
+      if (curMove === 0) return;
       if (isAnimating) stopAutoPlay();
       hidePassNotice();
       const passActionBtn = document.getElementById('passActionBtn');
@@ -4671,8 +4687,10 @@
         return;
       }
 
+      const wasAIThinking = isAIThinking;
       gameSessionId++;
-      const steps = (vsAI && curMove >= 2 && nextTurnColor() === 1) ? 2 : 1;
+      isAIThinking = false;
+      const steps = (!wasAIThinking && vsAI && curMove >= 2 && nextTurnColor() === 1) ? 2 : 1;
       moves = moves.slice(0, Math.max(0, curMove - steps));
       rebuildBoardToMove(moves.length);
       exportSgfToBox();
@@ -5322,9 +5340,12 @@
       }
     }
 
-    // 5-Level Graded AI Engine: Heuristic (Lv1–2) + KataGo Neural Net (Lv3–5)
+    // 5-Level Graded AI Engine: Tactical Heuristic & Alpha-Beta Search (Lv1–2 & Small Boards) + Value-Guided KataGo Neural Net (Lv3–5 on 9x9+)
     const KG_MODEL_URL = "https://cdn.jsdelivr.net/gh/gostar-tw/kifu-ai@5cf05d9/kata-b15-fp16.onnx";
     let kgSess = null;
+    let kgLoadPromise = null;
+    let kgInferQueue = Promise.resolve();
+    let kgEvalCache = new Map();
     let kgEncs = {};
 
     async function getCachedModelBuffer() {
@@ -5346,16 +5367,78 @@
 
     async function ensureKataGoLoaded() {
       if (kgSess) return kgSess;
+      if (kgLoadPromise) return kgLoadPromise;
       document.getElementById('moveInfo').innerText = kt("aiLoading");
-      ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/";
-      ort.env.wasm.numThreads = 1;
-      const modelBuf = await getCachedModelBuffer();
-      kgSess = await ort.InferenceSession.create(modelBuf, {
-        executionProviders: ['wasm'],
-        enableCpuMemArena: false,
-        enableMemPattern: false
+      kgLoadPromise = (async () => {
+        try {
+          ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/";
+          ort.env.wasm.numThreads = 1;
+          const modelBuf = await getCachedModelBuffer();
+          kgSess = await ort.InferenceSession.create(modelBuf, {
+            executionProviders: ['wasm'],
+            enableCpuMemArena: false,
+            enableMemPattern: false
+          });
+          return kgSess;
+        } catch (err) {
+          kgLoadPromise = null;
+          throw err;
+        }
+      })();
+      return kgLoadPromise;
+    }
+
+    function buildKgCacheKey(boardSize, pla, hist, extraMove) {
+      const setupKey = (sgfSetupB.length || sgfSetupW.length)
+        ? `${sgfSetupB.map(p => p[0] + ',' + p[1]).join(';')}|${sgfSetupW.map(p => p[0] + ',' + p[1]).join(';')}`
+        : '';
+      const fullHist = extraMove ? hist.concat([extraMove]) : hist;
+      const hKey = fullHist.map(m => `${m.c}:${m.p}`).join(',');
+      return `${boardSize}|${pla}|${setupKey}|${hKey}`;
+    }
+
+    function runKataGoEval(boardSize, hist, pla, extraMove = null) {
+      const cacheKey = buildKgCacheKey(boardSize, pla, hist, extraMove);
+      if (kgEvalCache.has(cacheKey)) {
+        return Promise.resolve(kgEvalCache.get(cacheKey));
+      }
+
+      const task = kgInferQueue.then(async () => {
+        if (kgEvalCache.has(cacheKey)) {
+          return kgEvalCache.get(cacheKey);
+        }
+        const sess = await ensureKataGoLoaded();
+        const enc = kgEncs[boardSize] || (kgEncs[boardSize] = KGEnc(boardSize));
+        const r = enc.encode({ b: sgfSetupB, w: sgfSetupW }, hist, 7.5, pla, extraMove);
+
+        const tensorBin = new ort.Tensor("float32", r.bin, [1, 22, boardSize, boardSize]);
+        const tensorGlob = new ort.Tensor("float32", r.glob, [1, 19]);
+        const out = await sess.run({ input_binary: tensorBin, input_global: tensorGlob });
+
+        const vv = out.output_value.data;
+        const maxV = Math.max(vv[0], vv[1], vv[2]);
+        const e0 = Math.exp(vv[0] - maxV), e1 = Math.exp(vv[1] - maxV), e2 = Math.exp(vv[2] - maxV);
+        const sumE = e0 + e1 + e2;
+        const pw = e0 / sumE, pl = e1 / sumE;
+        const winPla = pw / Math.max(1e-6, pw + pl);
+        const leadPla = out.output_miscvalue.data[0] * 20;
+
+        const result = {
+          pla: r.pla,
+          pol: new Float32Array(out.output_policy.data),
+          own: new Float32Array(out.output_ownership.data),
+          winPla,
+          leadPla
+        };
+        if (kgEvalCache.size >= 8) {
+          kgEvalCache.delete(kgEvalCache.keys().next().value);
+        }
+        kgEvalCache.set(cacheKey, result);
+        return result;
       });
-      return kgSess;
+
+      kgInferQueue = task.catch(() => {});
+      return task;
     }
 
     async function changeOpponent() {
@@ -5410,70 +5493,370 @@
       }
     }
 
-    function isSingleEyePoint(x, y, color) {
+    function isTrueEyePoint(brd, x, y, color) {
+      if (brd[y][x] !== 0) return false;
       const dirs = [[0,1], [1,0], [0,-1], [-1,0]];
       for (let [dx, dy] of dirs) {
         let nx = x + dx, ny = y + dy;
         if (nx >= 0 && nx < BOARD_SIZE && ny >= 0 && ny < BOARD_SIZE) {
-          if (board[ny][nx] !== color) return false;
-          if (getGroupAndLiberties(board, nx, ny, color).liberties <= 1) return false;
+          if (brd[ny][nx] !== color) return false;
+          if (getGroupAndLiberties(brd, nx, ny, color).liberties <= 1) return false;
         }
       }
-      return true;
+      const opp = color === 1 ? 2 : 1;
+      const diags = [[1,1], [1,-1], [-1,1], [-1,-1]];
+      let totalDiag = 0, oppDiag = 0;
+      for (let [dx, dy] of diags) {
+        let nx = x + dx, ny = y + dy;
+        if (nx >= 0 && nx < BOARD_SIZE && ny >= 0 && ny < BOARD_SIZE) {
+          totalDiag++;
+          if (brd[ny][nx] === opp) oppDiag++;
+        }
+      }
+      // Corner/edge eye allows 0 enemy diagonals; interior eye allows at most 1 enemy diagonal
+      return totalDiag < 4 ? (oppDiag === 0) : (oppDiag <= 1);
+    }
+
+    function isSingleEyePoint(x, y, color) {
+      return isTrueEyePoint(board, x, y, color);
+    }
+
+    function isSnapbackThrowIn(sim, x, y, color) {
+      if (!sim.legal || sim.capturedCount > 0 || sim.myLiberties !== 1 || sim.myGroupSize !== 1) return false;
+      const opp = color === 1 ? 2 : 1;
+      const dirs = [[0,1], [1,0], [0,-1], [-1,0]];
+      // Find the single liberty of the throw-in stone
+      let lx = -1, ly = -1;
+      for (let [dx, dy] of dirs) {
+        const nx = x + dx, ny = y + dy;
+        if (nx >= 0 && nx < BOARD_SIZE && ny >= 0 && ny < BOARD_SIZE && sim.tempBoard[ny][nx] === 0) {
+          lx = nx; ly = ny; break;
+        }
+      }
+      if (lx < 0) return false;
+      const oppReply = simulateMove(lx, ly, opp, sim.tempBoard, sim.nextKo);
+      if (!oppReply.legal || oppReply.capturedCount !== 1) return false;
+      // After opponent captures the throw-in stone, can we immediately recapture >= 2 stones?
+      const snap = simulateMove(x, y, color, oppReply.tempBoard, oppReply.nextKo);
+      return snap.legal && snap.capturedCount >= 2;
+    }
+
+    function getOpeningAnchors(N) {
+      if (N === 5) return [[2,2], [1,1], [3,1], [1,3], [3,3]];
+      if (N === 7) return [[2,2], [4,2], [2,4], [4,4], [3,3]];
+      if (N === 9) return [[2,2], [6,2], [2,6], [6,6], [4,4], [2,3], [3,2], [6,3], [5,2], [2,5], [3,6], [6,5], [5,6]];
+      if (N === 13) return [[3,3], [9,3], [3,9], [9,9], [6,6], [3,6], [6,3], [9,6], [6,9], [2,3], [3,2], [9,2], [10,3]];
+      return [[3,3], [15,3], [3,15], [15,15], [3,9], [9,3], [15,9], [9,15], [9,9], [3,2], [2,3], [15,2], [16,3], [3,16], [2,15], [15,16], [16,15]];
+    }
+
+    function scoreHeuristicMoveOnBoard(brd, ko, x, y, color, level, moveCount, oppLastMove) {
+      const sim = simulateMove(x, y, color, brd, ko);
+      if (!sim.legal) return null;
+      if (sim.capturedCount === 0 && isTrueEyePoint(brd, x, y, color)) return null;
+
+      const opp = color === 1 ? 2 : 1;
+      const dirs = [[0,1], [1,0], [0,-1], [-1,0]];
+      const diags = [[1,1], [1,-1], [-1,1], [-1,-1]];
+      const N = BOARD_SIZE;
+      const center = (N - 1) / 2;
+      const isSnapback = isSnapbackThrowIn(sim, x, y, color);
+
+      let score = 0;
+
+      // 1. Captures (weighted by captured stones)
+      if (sim.capturedCount > 0) {
+        score += (level === 1 ? 14 : 36) * sim.capturedCount + (sim.capturedCount >= 2 ? 12 : 0);
+      }
+
+      // 2. Snapback throw-in detection
+      if (isSnapback) {
+        score += (level === 1 ? 6 : 42);
+      } else if (sim.myLiberties === 1 && sim.capturedCount === 0) {
+        // Strong penalty for self-atari (except genuine snapback)
+        score -= (level === 1 ? 18 : 48) + sim.myGroupSize * 6;
+      }
+
+      // 3. Atari & Double Atari
+      if (sim.atariGroupCount >= 2 && sim.myLiberties >= 2) {
+        score += (level === 1 ? 10 : 34) + sim.atariBonus * 4;
+      } else if (sim.atariBonus > 0 && sim.myLiberties >= 2) {
+        score += sim.atariBonus * (level === 1 ? 5 : 13);
+      }
+
+      // 4. Rescuing own 1-liberty / 2-liberty groups (weighted by group size)
+      const seenOwn = new Set();
+      let adjOwnCount = 0;
+      let adjOppCount = 0;
+      let adjEmptyCount = 0;
+      for (let [dx, dy] of dirs) {
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || nx >= N || ny < 0 || ny >= N) continue;
+        const v = brd[ny][nx];
+        if (v === 0) {
+          adjEmptyCount++;
+        } else if (v === color) {
+          adjOwnCount++;
+          const key = ny * N + nx;
+          if (!seenOwn.has(key)) {
+            const grp = getGroupAndLiberties(brd, nx, ny, color);
+            for (let p of grp.stones) seenOwn.add(p.y * N + p.x);
+            if (grp.liberties === 1 && sim.myLiberties >= 2) {
+              score += (level === 1 ? 10 : 28) + grp.stones.length * (level === 1 ? 3 : 9);
+              if (sim.myLiberties >= 3) score += 8;
+            } else if (grp.liberties === 2 && sim.myLiberties >= 3) {
+              score += (level === 1 ? 3 : 9) + Math.min(10, grp.stones.length * 2.5);
+            }
+          }
+        } else {
+          adjOppCount++;
+        }
+      }
+
+      // 5. Cut & Connect diagonal patterns (tiger's mouth, hane, peep defense)
+      let diagOwn = 0, diagOpp = 0;
+      for (let [dx, dy] of diags) {
+        const nx = x + dx, ny = y + dy;
+        if (nx >= 0 && nx < N && ny >= 0 && ny < N) {
+          if (brd[ny][nx] === color) diagOwn++;
+          else if (brd[ny][nx] === opp) diagOpp++;
+        }
+      }
+      // Solidly connecting 2+ separate own groups when threatened by opponent
+      if (adjOwnCount >= 2 && adjOppCount >= 1 && sim.myLiberties >= 2) {
+        score += (level === 1 ? 4 : 11);
+      }
+      // Cutting opponent diagonal stones
+      if (adjOppCount >= 2 && diagOwn >= 1 && sim.myLiberties >= 2) {
+        score += (level === 1 ? 3 : 10);
+      }
+      // Avoid heavy empty-triangle clump unless tactical
+      if (adjOwnCount >= 2 && diagOwn >= 1 && adjOppCount === 0 && sim.capturedCount === 0 && sim.atariBonus === 0) {
+        score -= 5;
+      }
+
+      // 6. Local responsiveness to opponent's last move (natural Go fighting flow)
+      if (oppLastMove && oppLastMove.x >= 0) {
+        const md = Math.abs(x - oppLastMove.x) + Math.abs(y - oppLastMove.y);
+        if (md === 1 && sim.myLiberties >= 2) score += (level === 1 ? 2.5 : 5.5);
+        else if (md === 2 && sim.myLiberties >= 2) score += (level === 1 ? 2.0 : 4.5);
+        else if (md === 3) score += 1.5;
+      }
+
+      // 7. Opening strategy ("金角银边草肚皮": Corners -> Sides -> Center)
+      const distEdge = Math.min(x, y, N - 1 - x, N - 1 - y);
+      const isOpening = moveCount < Math.max(8, N * 1.4);
+      if (isOpening) {
+        const anchors = getOpeningAnchors(N);
+        for (let a of anchors) {
+          if (a[0] === x && a[1] === y) {
+            // Prefer open quadrants with few nearby stones
+            let nearby = 0;
+            for (let sy = Math.max(0, y - 2); sy <= Math.min(N - 1, y + 2); sy++) {
+              for (let sx = Math.max(0, x - 2); sx <= Math.min(N - 1, x + 2); sx++) {
+                if (brd[sy][sx] !== 0) nearby++;
+              }
+            }
+            score += nearby === 0 ? (level === 1 ? 5 : 10) : 2;
+            break;
+          }
+        }
+        if (distEdge === 0) score -= 9;
+        else if (distEdge === 1 && adjOppCount === 0 && adjOwnCount === 0) score -= 4;
+        else if (distEdge === 2 || distEdge === 3) score += 2.5;
+      } else {
+        if (distEdge === 0 && adjOppCount === 0 && sim.capturedCount === 0) score -= 4;
+      }
+
+      // 8. Liberty & territory potential
+      score += Math.min(4, sim.myLiberties) * 0.9 + adjEmptyCount * 0.4;
+      const distCenter = Math.abs(x - center) + Math.abs(y - center);
+      score += Math.max(0, (N - distCenter) * 0.25);
+
+      return { x, y, rawScore: score, sim, isSnapback };
+    }
+
+    function evaluateSmallBoardArea(brd, povColor) {
+      const N = BOARD_SIZE;
+      const opp = povColor === 1 ? 2 : 1;
+      const dirs = [[0,1], [1,0], [0,-1], [-1,0]];
+      let myScore = 0, oppScore = 0;
+
+      // Count stones + liberty health + true territory
+      const seen = new Uint8Array(N * N);
+      for (let y = 0; y < N; y++) {
+        for (let x = 0; x < N; x++) {
+          const v = brd[y][x];
+          const idx = y * N + x;
+          if (v !== 0) {
+            if (!seen[idx]) {
+              const grp = getGroupAndLiberties(brd, x, y, v);
+              for (let p of grp.stones) seen[p.y * N + p.x] = 1;
+              let val = grp.stones.length * 10;
+              if (grp.liberties === 1) val -= grp.stones.length * 6.5;
+              else if (grp.liberties === 2) val -= grp.stones.length * 1.2;
+              else val += Math.min(6, grp.liberties) * 0.9;
+              if (v === povColor) myScore += val;
+              else oppScore += val;
+            }
+          } else {
+            let touchMy = 0, touchOpp = 0;
+            for (let [dx, dy] of dirs) {
+              const nx = x + dx, ny = y + dy;
+              if (nx >= 0 && nx < N && ny >= 0 && ny < N) {
+                if (brd[ny][nx] === povColor) touchMy++;
+                else if (brd[ny][nx] === opp) touchOpp++;
+              }
+            }
+            if (touchMy > 0 && touchOpp === 0) {
+              myScore += (touchMy >= 3 || isTrueEyePoint(brd, x, y, povColor)) ? 9.5 : 3.5;
+            } else if (touchOpp > 0 && touchMy === 0) {
+              oppScore += (touchOpp >= 3 || isTrueEyePoint(brd, x, y, opp)) ? 9.5 : 3.5;
+            }
+          }
+        }
+      }
+      return myScore - oppScore;
+    }
+
+    function searchSmallBoardMove(level) {
+      const N = BOARD_SIZE;
+      const maxDepth = level >= 5 ? 4 : (level === 4 ? 3 : 2);
+      const maxBranch = level >= 5 ? 9 : (level === 4 ? 8 : 7);
+      const timeLimitMs = level >= 5 ? 340 : (level === 4 ? 220 : 140);
+      const deadline = performance.now() + timeLimitMs;
+      const oppLast = curMove > 0 ? moves[curMove - 1] : null;
+
+      function getOrderedMoves(brd, ko, color, limit, lastMv) {
+        const list = [];
+        for (let y = 0; y < N; y++) {
+          for (let x = 0; x < N; x++) {
+            const scored = scoreHeuristicMoveOnBoard(brd, ko, x, y, color, level, moves.length, lastMv);
+            if (scored) list.push(scored);
+          }
+        }
+        list.sort((a, b) => b.rawScore - a.rawScore);
+        return list.slice(0, limit);
+      }
+
+      function alphaBeta(brd, ko, color, depth, alpha, beta, lastMv) {
+        if (depth === 0 || performance.now() > deadline) {
+          return evaluateSmallBoardArea(brd, aiColor);
+        }
+        const cands = getOrderedMoves(brd, ko, color, Math.max(5, maxBranch - (maxDepth - depth)), lastMv);
+        if (cands.length === 0) {
+          return evaluateSmallBoardArea(brd, aiColor);
+        }
+        const opp = color === 1 ? 2 : 1;
+        const isMax = (color === aiColor);
+        if (isMax) {
+          let best = -1e9;
+          for (let c of cands) {
+            const val = alphaBeta(c.sim.tempBoard, c.sim.nextKo, opp, depth - 1, alpha, beta, { x: c.x, y: c.y });
+            if (val > best) best = val;
+            if (best > alpha) alpha = best;
+            if (beta <= alpha || performance.now() > deadline) break;
+          }
+          return best;
+        } else {
+          let best = 1e9;
+          for (let c of cands) {
+            const val = alphaBeta(c.sim.tempBoard, c.sim.nextKo, opp, depth - 1, alpha, beta, { x: c.x, y: c.y });
+            if (val < best) best = val;
+            if (best < beta) beta = best;
+            if (beta <= alpha || performance.now() > deadline) break;
+          }
+          return best;
+        }
+      }
+
+      const rootCands = getOrderedMoves(board, koPoint, aiColor, maxBranch, oppLast);
+      if (rootCands.length === 0) return null;
+
+      const passScore = evaluateSmallBoardArea(board, aiColor);
+      const humanPassedLast = curMove > 0 && moves[curMove - 1].x < 0;
+      let bestMove = rootCands[0];
+      let bestVal = -1e9;
+      const opp = aiColor === 1 ? 2 : 1;
+
+      for (let c of rootCands) {
+        const val = alphaBeta(c.sim.tempBoard, c.sim.nextKo, opp, maxDepth - 1, -1e9, 1e9, { x: c.x, y: c.y })
+          + c.rawScore * 0.08;
+        if (val > bestVal) {
+          bestVal = val;
+          bestMove = c;
+        }
+        if (performance.now() > deadline) break;
+      }
+
+      if (humanPassedLast && moves.length > N * N * 0.55 && bestVal <= passScore + 2.5) {
+        return null;
+      }
+      if (bestMove.rawScore < -20 && bestVal < passScore - 5) return null;
+      return bestMove;
     }
 
     function pickHeuristicMove(level) {
+      // On 5x5 & 7x7 boards, Lv3–Lv5 run genuine graded Alpha-Beta tactical search
+      if (BOARD_SIZE < 9 && level >= 3) {
+        return searchSmallBoardMove(level);
+      }
+
       const candidates = [];
-      const center = (BOARD_SIZE - 1) / 2;
-      const dirs = [[0,1], [1,0], [0,-1], [-1,0]];
       const humanPassedLast = curMove > 0 && moves[curMove - 1].x < 0;
+      const oppLast = curMove > 0 ? moves[curMove - 1] : null;
 
       for (let y = 0; y < BOARD_SIZE; y++) {
         for (let x = 0; x < BOARD_SIZE; x++) {
-          const sim = simulateMove(x, y, aiColor);
-          if (!sim.legal) continue;
-
-          if (sim.capturedCount === 0 && isSingleEyePoint(x, y, aiColor)) continue;
-
-          let score = 0;
-          if (sim.myLiberties === 1 && sim.capturedCount === 0) {
-            score -= (level === 1 ? 15 : 30);
-          }
-          if (sim.capturedCount > 0) {
-            score += sim.capturedCount * (level === 1 ? 12 : 28);
-          }
-          if (sim.atariBonus > 0) {
-            score += sim.atariBonus * (level === 1 ? 5 : 12);
-          }
-
-          for (let [dx, dy] of dirs) {
-            let nx = x + dx, ny = y + dy;
-            if (nx >= 0 && nx < BOARD_SIZE && ny >= 0 && ny < BOARD_SIZE && board[ny][nx] === aiColor) {
-              let myOldGrp = getGroupAndLiberties(board, nx, ny, aiColor);
-              if (myOldGrp.liberties === 1 && sim.myLiberties >= 2) {
-                score += (level === 1 ? 8 : 20);
-              }
-            }
-          }
-
-          const distEdge = Math.min(x, y, BOARD_SIZE - 1 - x, BOARD_SIZE - 1 - y);
-          if (distEdge === 0 && moves.length < BOARD_SIZE * 2) score -= 3;
-          const distCenter = Math.abs(x - center) + Math.abs(y - center);
-          score += (BOARD_SIZE - distCenter) * 0.4;
-
-          const noise = level === 1 ? (Math.random() * 8) : (Math.random() * 4);
-          candidates.push({ x, y, rawScore: score, score: score + noise });
+          const scored = scoreHeuristicMoveOnBoard(board, koPoint, x, y, aiColor, level, moves.length, oppLast);
+          if (!scored) continue;
+          const noise = level === 1 ? (Math.random() * 9) : (Math.random() * 2.5);
+          candidates.push({
+            x, y,
+            rawScore: scored.rawScore,
+            score: scored.rawScore + noise,
+            sim: scored.sim,
+            isSnapback: scored.isSnapback
+          });
         }
       }
 
       if (candidates.length === 0) return null;
       candidates.sort((a, b) => b.score - a.score);
 
-      if (candidates[0].rawScore < -8) return null;
+      // Lv2: 2-ply blunder guard over top-6 moves so it doesn't walk into immediate captures
+      if (level >= 2) {
+        const opp = aiColor === 1 ? 2 : 1;
+        const topPool = candidates.slice(0, Math.min(6, candidates.length));
+        for (let cand of topPool) {
+          let worstOppGain = 0;
+          // Check opponent's strongest tactical reply near the move or capturing any 1-lib AI stone
+          for (let oy = 0; oy < BOARD_SIZE; oy++) {
+            for (let ox = 0; ox < BOARD_SIZE; ox++) {
+              if (cand.sim.tempBoard[oy][ox] !== 0) continue;
+              const oppSim = simulateMove(ox, oy, opp, cand.sim.tempBoard, cand.sim.nextKo);
+              if (!oppSim.legal) continue;
+              // Do not penalize opponent capturing our intentional 1-stone Snapback throw-in
+              const isExpectedSnapCapture = cand.isSnapback && oppSim.capturedCount === 1 &&
+                oppSim.tempBoard[cand.y][cand.x] === 0;
+              const effCap = isExpectedSnapCapture ? 0 : oppSim.capturedCount;
+              let gain = effCap * 24 + (oppSim.atariGroupCount >= 2 ? 14 : 0);
+              if (gain > worstOppGain) worstOppGain = gain;
+            }
+          }
+          cand.score = cand.rawScore - worstOppGain * 0.65 + (Math.random() * 1.5);
+        }
+        topPool.sort((a, b) => b.score - a.score);
+        const best = topPool[0];
+        if (best.rawScore < -14) return null;
+        if (humanPassedLast && moves.length > BOARD_SIZE * BOARD_SIZE * 0.45 && best.rawScore < 4) return null;
+        return best;
+      }
+
+      // Lv1 (Gentle): plays natural beginner shapes without self-destruction
+      if (candidates[0].rawScore < -10) return null;
       if (humanPassedLast && moves.length > BOARD_SIZE * BOARD_SIZE * 0.45 && candidates[0].rawScore < 4) {
         return null;
       }
-
       return candidates[0];
     }
 
@@ -5488,17 +5871,17 @@
         NB.push(a);
       }
       function group(g, s) {
-        var c = g[s], st = [s], seen = {}, libs = {}, nl = 0, stones = [];
+        var c = g[s], st = [s], seen = {}, libs = [], libSeen = {}, stones = [];
         seen[s] = 1;
         while (st.length) {
           var p = st.pop(); stones.push(p); var a = NB[p];
           for (var k = 0; k < a.length; k++) {
             var q = a[k], v = g[q];
-            if (v === 0) { if (!libs[q]) { libs[q] = 1; nl++; } }
+            if (v === 0) { if (!libSeen[q]) { libSeen[q] = 1; libs.push(q); } }
             else if (v === c && !seen[q]) { seen[q] = 1; st.push(q); }
           }
         }
-        return { stones: stones, libs: libs, nl: nl };
+        return { stones: stones, libs: libs, nl: libs.length };
       }
       function tryPlay(g, p, c) {
         if (g[p] !== 0) return null;
@@ -5507,12 +5890,15 @@
           var q = a[k];
           if (h[q] === opp) {
             var G = group(h, q);
-            if (G.nl === 0) { G.stones.forEach(function(s) { h[s] = 0; }); cap = cap.concat(G.stones); }
+            if (G.nl === 0) {
+              for (var t = 0; t < G.stones.length; t++) h[G.stones[t]] = 0;
+              cap = cap.concat(G.stones);
+            }
           }
         }
         var M = group(h, p);
         if (M.nl === 0) return null;
-        return { g: h, ko: (cap.length === 1 && M.stones.length === 1 && M.nl === 1) ? cap[0] : -1 };
+        return { g: h, ko: (cap.length === 1 && M.stones.length === 1 && M.nl === 1) ? cap[0] : -1, capCount: cap.length, myLibs: M.nl };
       }
       function playForce(g, p, c) {
         var r = tryPlay(g, p, c);
@@ -5520,7 +5906,30 @@
         for (var i = 0; i < NN; i++) g[i] = r.g[i];
         return r.ko;
       }
-      function encode(setup, moveList, komi, plaIn) {
+      // Lightweight bounded ladder check (max 24 plies) for KataGo Plane 14 & Plane 17
+      function isLadderCaptured(g, targetIdx, preyColor, depth) {
+        if (depth <= 0) return false;
+        var grp = group(g, targetIdx);
+        if (grp.nl === 0) return true;
+        if (grp.nl >= 2) return false;
+        var escPt = grp.libs[0];
+        var escRes = tryPlay(g, escPt, preyColor);
+        if (!escRes) return true;
+        if (escRes.capCount > 0) return false;
+        if (escRes.myLibs <= 1) return true;
+        if (escRes.myLibs >= 3) return false;
+        var hunter = 3 - preyColor;
+        var escGrp = group(escRes.g, escPt);
+        for (var i = 0; i < escGrp.libs.length; i++) {
+          var atariPt = escGrp.libs[i];
+          var huntRes = tryPlay(escRes.g, atariPt, hunter);
+          if (!huntRes) continue;
+          if (huntRes.myLibs <= 1 && huntRes.capCount === 0) continue;
+          if (isLadderCaptured(huntRes.g, escPt, preyColor, depth - 1)) return true;
+        }
+        return false;
+      }
+      function encode(setup, moveList, komi, plaIn, extraMove) {
         var g = new Int8Array(NN), ko = -1, hist = [], i, k;
         if (setup && Array.isArray(setup.b)) {
           for (i = 0; i < setup.b.length; i++) {
@@ -5540,14 +5949,34 @@
           ko = playForce(g, m.p, m.c);
           hist.push(m);
         }
+        if (extraMove) {
+          if (extraMove.p < 0) { ko = -1; hist.push(extraMove); }
+          else { ko = playForce(g, extraMove.p, extraMove.c); hist.push(extraMove); }
+        }
         var pla = plaIn || ((!hist.length || hist[hist.length - 1].c === 2) ? 1 : 2), opp = 3 - pla;
         var B = new Float32Array(22 * NN), Gl = new Float32Array(19);
         function set(f, p) { B[f * NN + p] = 1; }
+
+        // Group-cached liberty planes (3, 4, 5) + Ladder planes (14, 17)
+        var visited = new Uint8Array(NN);
         for (i = 0; i < NN; i++) {
           set(0, i);
           var v = g[i];
-          if (v === pla) set(1, i); else if (v === opp) set(2, i);
-          if (v) { var nl = group(g, i).nl; if (nl >= 1 && nl <= 3) set(2 + nl, i); }
+          if (v === pla) set(1, i);
+          else if (v === opp) set(2, i);
+          if (v && !visited[i]) {
+            var grp = group(g, i);
+            var nl = grp.nl;
+            for (var s = 0; s < grp.stones.length; s++) {
+              var sp = grp.stones[s];
+              visited[sp] = 1;
+              if (nl >= 1 && nl <= 3) set(2 + nl, sp);
+            }
+            if (nl === 1 && isLadderCaptured(g, i, v, 24)) {
+              for (var s2 = 0; s2 < grp.stones.length; s2++) set(14, grp.stones[s2]);
+              set(17, grp.libs[0]);
+            }
+          }
         }
         if (ko >= 0) set(6, ko);
         var want = opp;
@@ -5572,6 +6001,19 @@
       }));
     }
 
+    function sampleLogitPool(pool, temp) {
+      if (pool.length === 1) return pool[0];
+      const maxL = pool[0].logit;
+      const weights = pool.map(c => Math.exp((c.logit - maxL) / temp));
+      const sumW = weights.reduce((a, b) => a + b, 0);
+      let rand = Math.random() * sumW;
+      for (let k = 0; k < pool.length; k++) {
+        rand -= weights[k];
+        if (rand <= 0) return pool[k];
+      }
+      return pool[0];
+    }
+
     async function triggerAI() {
       if (isAIThinking) return;
       const mySession = gameSessionId;
@@ -5579,6 +6021,7 @@
       updateUI();
 
       if (aiLevel <= 2 || BOARD_SIZE < 9) {
+        const delayMs = BOARD_SIZE < 9 && aiLevel >= 3 ? 120 : 340;
         setTimeout(() => {
           if (mySession !== gameSessionId || !vsAI || isPuzzleMode || nextTurnColor() !== aiColor) {
             isAIThinking = false;
@@ -5592,84 +6035,133 @@
           } else {
             passTurn(true);
           }
-        }, 420);
+        }, delayMs);
         return;
       }
 
       try {
-        const sess = await ensureKataGoLoaded();
-        await new Promise(r => setTimeout(r, 80));
+        await ensureKataGoLoaded();
+        await new Promise(r => setTimeout(r, 40));
         if (mySession !== gameSessionId || !vsAI || isPuzzleMode || nextTurnColor() !== aiColor) {
           isAIThinking = false;
           updateUI();
           return;
         }
 
-        const enc = kgEncs[BOARD_SIZE] || (kgEncs[BOARD_SIZE] = KGEnc(BOARD_SIZE));
-        const r = enc.encode({ b: sgfSetupB, w: sgfSetupW }, getEncodedHistory(), 7.5, aiColor);
-
-        const tensorBin = new ort.Tensor("float32", r.bin, [1, 22, BOARD_SIZE, BOARD_SIZE]);
-        const tensorGlob = new ort.Tensor("float32", r.glob, [1, 19]);
-
-        const out = await sess.run({ input_binary: tensorBin, input_global: tensorGlob });
+        const hist = getEncodedHistory();
+        const rootEval = await runKataGoEval(BOARD_SIZE, hist, aiColor);
         if (mySession !== gameSessionId || !vsAI || isPuzzleMode || nextTurnColor() !== aiColor) {
           isAIThinking = false;
           updateUI();
           return;
         }
 
-        const pol = out.output_policy.data;
+        const pol = rootEval.pol;
         const passLogit = pol[BOARD_SIZE * BOARD_SIZE];
         const humanPassedLast = curMove > 0 && moves[curMove - 1].x < 0;
 
         const legalCandidates = [];
         for (let i = 0; i < BOARD_SIZE * BOARD_SIZE; i++) {
           const x = i % BOARD_SIZE, y = Math.floor(i / BOARD_SIZE);
-          if (isLegalMove(x, y, aiColor)) {
-            legalCandidates.push({ idx: i, x, y, logit: pol[i] });
-          }
+          const sim = simulateMove(x, y, aiColor);
+          if (!sim.legal) continue;
+          const ownEyeFill = sim.capturedCount === 0 && isTrueEyePoint(board, x, y, aiColor);
+          const badSelfAtari = sim.capturedCount === 0 && sim.myLiberties === 1 && !isSnapbackThrowIn(sim, x, y, aiColor);
+          legalCandidates.push({ idx: i, x, y, logit: pol[i], ownEyeFill, badSelfAtari });
         }
 
-        isAIThinking = false;
         if (legalCandidates.length === 0) {
+          isAIThinking = false;
           passTurn(true);
           return;
         }
 
         legalCandidates.sort((a, b) => b.logit - a.logit);
 
-        if (passLogit !== undefined) {
-          if (passLogit > legalCandidates[0].logit || (humanPassedLast && passLogit > legalCandidates[0].logit - 1.2)) {
+        // Filter out filling own true eyes unless forced
+        const safeCandidates = legalCandidates.filter(c => !c.ownEyeFill);
+        const activeList = safeCandidates.length > 0 ? safeCandidates : legalCandidates;
+
+        // Guard against premature early-game pass; accept genuine late-game pass
+        const minPassMoves = Math.max(10, Math.floor(BOARD_SIZE * 1.2));
+        if (passLogit !== undefined && curMove >= minPassMoves) {
+          if (passLogit > activeList[0].logit || (humanPassedLast && passLogit > activeList[0].logit - 1.15)) {
+            isAIThinking = false;
             passTurn(true);
             return;
           }
         }
 
-        let chosen = legalCandidates[0];
+        let chosen = activeList[0];
+
         if (aiLevel === 3) {
-          const pool = legalCandidates.slice(0, Math.min(10, legalCandidates.length));
-          const temp = 2.4;
-          const maxL = pool[0].logit;
-          const weights = pool.map(c => Math.exp((c.logit - maxL) / temp));
-          const sumW = weights.reduce((a, b) => a + b, 0);
-          let rand = Math.random() * sumW;
-          for (let k = 0; k < pool.length; k++) {
-            rand -= weights[k];
-            if (rand <= 0) { chosen = pool[k]; break; }
-          }
+          // Lv3 (~10k): filtered top-6 policy sampling, avoiding obvious self-atari blunders
+          const maxL = activeList[0].logit;
+          const pool = activeList
+            .filter(c => c.logit >= maxL - 2.5 && (!c.badSelfAtari || c.logit >= maxL - 0.5))
+            .slice(0, 6);
+          chosen = sampleLogitPool(pool.length ? pool : activeList.slice(0, 1), 1.45);
         } else if (aiLevel === 4) {
-          const pool = legalCandidates.slice(0, Math.min(4, legalCandidates.length));
-          const temp = 1.25;
-          const maxL = pool[0].logit;
-          const weights = pool.map(c => Math.exp((c.logit - maxL) / temp));
-          const sumW = weights.reduce((a, b) => a + b, 0);
-          let rand = Math.random() * sumW;
-          for (let k = 0; k < pool.length; k++) {
-            rand -= weights[k];
-            if (rand <= 0) { chosen = pool[k]; break; }
+          // Lv4 (~5k): sharp top-3 policy sampling with self-atari guard
+          const maxL = activeList[0].logit;
+          const pool = activeList
+            .filter(c => c.logit >= maxL - 1.5 && (!c.badSelfAtari || c.logit >= maxL - 0.25))
+            .slice(0, 3);
+          chosen = sampleLogitPool(pool.length ? pool : activeList.slice(0, 1), 0.72);
+        } else {
+          // Lv5 Master KataGo (Dan): 1-ply Value-Guided Lookahead Search over top policy candidates
+          const maxL = activeList[0].logit;
+          const topK = BOARD_SIZE >= 19 ? 3 : 5;
+          const searchPool = activeList
+            .filter(c => c.logit >= maxL - 2.0)
+            .slice(0, topK);
+
+          // Fast path when #1 policy move overwhelmingly dominates & is not a self-atari
+          const clearTop = searchPool.length <= 1 ||
+            (!searchPool[0].badSelfAtari && (searchPool[0].logit - searchPool[1].logit) >= 2.8);
+
+          if (!clearTop) {
+            const opp = aiColor === 1 ? 2 : 1;
+            let bestScore = -1e9;
+            let bestCand = searchPool[0];
+            for (let cand of searchPool) {
+              const childEval = await runKataGoEval(BOARD_SIZE, hist, opp, { c: aiColor, p: cand.idx });
+              if (mySession !== gameSessionId || !vsAI || isPuzzleMode || nextTurnColor() !== aiColor) {
+                isAIThinking = false;
+                updateUI();
+                return;
+              }
+              // childEval is from opponent's POV -> AI's winrate & lead are negated
+              const aiWin = 1 - childEval.winPla;
+              const aiLead = -childEval.leadPla;
+              const priorTieBreak = (cand.logit - maxL) * 0.015;
+              const combined = aiWin * 1.8 + Math.tanh(aiLead / 18) * 0.55 + priorTieBreak;
+              if (combined > bestScore) {
+                bestScore = combined;
+                bestCand = cand;
+              }
+            }
+            chosen = bestCand;
+
+            // If human just passed late-game, check if passing scores at least as well as bestCand
+            if (humanPassedLast && curMove >= minPassMoves && passLogit > maxL - 2.4) {
+              const passEval = await runKataGoEval(BOARD_SIZE, hist, opp, { c: aiColor, p: -1 });
+              if (mySession !== gameSessionId || !vsAI || isPuzzleMode || nextTurnColor() !== aiColor) {
+                isAIThinking = false;
+                updateUI();
+                return;
+              }
+              const passCombined = (1 - passEval.winPla) * 1.8 + Math.tanh(-passEval.leadPla / 18) * 0.55;
+              if (passCombined >= bestScore - 0.015) {
+                isAIThinking = false;
+                passTurn(true);
+                return;
+              }
+            }
           }
         }
 
+        isAIThinking = false;
         commitMove(chosen.x, chosen.y, aiColor);
       } catch(err) {
         isAIThinking = false;
@@ -5677,7 +6169,7 @@
           updateUI();
           return;
         }
-        const fallback = pickHeuristicMove(2);
+        const fallback = pickHeuristicMove(Math.min(aiLevel, 2));
         if (fallback) commitMove(fallback.x, fallback.y, aiColor);
         else passTurn(true);
       }
@@ -5743,30 +6235,20 @@
       document.getElementById('estLeadText').innerText = kt("estAnalyzing");
       document.getElementById('estSourceNote').innerText = kt("estNoteKata");
       try {
-        const sess = await ensureKataGoLoaded();
-        if (!estActive || mySession !== gameSessionId) return;
         const pla = nextTurnColor();
-        const enc = kgEncs[BOARD_SIZE] || (kgEncs[BOARD_SIZE] = KGEnc(BOARD_SIZE));
-        const r = enc.encode({ b: sgfSetupB, w: sgfSetupW }, getEncodedHistory(), 7.5, pla);
-
-        const tensorBin = new ort.Tensor("float32", r.bin, [1, 22, BOARD_SIZE, BOARD_SIZE]);
-        const tensorGlob = new ort.Tensor("float32", r.glob, [1, 19]);
-        const out = await sess.run({ input_binary: tensorBin, input_global: tensorGlob });
+        const evalRes = await runKataGoEval(BOARD_SIZE, getEncodedHistory(), pla);
         if (!estActive || mySession !== gameSessionId) return;
 
-        const rawOwn = out.output_ownership.data;
+        const rawOwn = evalRes.own;
         const N2 = BOARD_SIZE * BOARD_SIZE;
         estOwnership = new Float32Array(N2);
         for (let i = 0; i < N2; i++) {
           const v = Math.tanh(rawOwn[i]);
-          estOwnership[i] = r.pla === 1 ? v : -v;
+          estOwnership[i] = evalRes.pla === 1 ? v : -v;
         }
 
-        const vv = out.output_value.data;
-        const e0 = Math.exp(vv[0]), e1 = Math.exp(vv[1]), e2 = Math.exp(vv[2]);
-        const pw = e0 / (e0 + e1 + e2), pl = e1 / (e0 + e1 + e2);
-        const winB = r.pla === 1 ? pw / (pw + pl) : pl / (pw + pl);
-        const leadB = (r.pla === 1 ? 1 : -1) * out.output_miscvalue.data[0] * 20;
+        const winB = evalRes.pla === 1 ? evalRes.winPla : (1 - evalRes.winPla);
+        const leadB = (evalRes.pla === 1 ? 1 : -1) * evalRes.leadPla;
 
         const pctB = Math.round(winB * 100);
         document.getElementById('estWinBarFill').style.width = pctB + "%";
