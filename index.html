@@ -1094,6 +1094,274 @@
       box-shadow: 0 3px 10px rgba(217, 119, 6, 0.28);
     }
 
+    /* Punigo-Inspired Compact Play Bar & Segmented Game Setup Drawer */
+    .sr-only-sync {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+      pointer-events: none;
+    }
+
+    .kifu-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .kifu-play-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .setup-summary-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FEF3C7;
+      border: 1.5px solid #F59E0B;
+      color: #92400E;
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s ease;
+      max-width: 100%;
+    }
+
+    .setup-summary-btn:hover {
+      background: #FDE68A;
+      transform: translateY(-1px);
+    }
+
+    .setup-summary-btn[aria-expanded="true"] {
+      background: var(--accent-amber);
+      color: #FFFFFF;
+      border-color: var(--accent-amber);
+    }
+
+    .setup-summary-btn[aria-expanded="true"]:hover {
+      background: #B45309;
+      color: #FFFFFF;
+      border-color: #B45309;
+    }
+
+    .setup-drawer {
+      background: linear-gradient(180deg, #FFFDF8 0%, #FFF7E8 100%);
+      border: 1.5px solid #F5D08A;
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 18px rgba(180, 83, 9, 0.08);
+    }
+
+    .setup-drawer[hidden] {
+      display: none !important;
+    }
+
+    .seg-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .seg-row:last-of-type {
+      margin-bottom: 12px;
+    }
+
+    .seg-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      min-width: 68px;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      flex: 1 1 auto;
+    }
+
+    .seg-btn {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.16s ease;
+    }
+
+    .seg-btn:hover {
+      border-color: var(--accent-amber);
+      background: #FFFBEB;
+    }
+
+    .seg-btn.active {
+      background: var(--accent-amber);
+      border-color: var(--accent-amber);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(217, 119, 6, 0.25);
+    }
+
+    .setup-drawer-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px dashed #EBD2A0;
+    }
+
+    .setup-start-btn {
+      background: var(--accent-amber);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 20px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.28);
+      transition: all 0.18s ease;
+    }
+
+    .setup-start-btn:hover {
+      background: #B45309;
+      transform: translateY(-1px);
+    }
+
+    .setup-share-btn {
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.16s ease;
+    }
+
+    .setup-share-btn:hover {
+      border-color: var(--accent-amber);
+      background: #FEF3C7;
+    }
+
+    /* 4-Rule Beginner Quick Guide Modal (Punigo-Inspired) */
+    .rules-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(28, 22, 18, 0.56);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .rules-modal-backdrop[hidden] {
+      display: none !important;
+    }
+
+    .rules-modal-card {
+      background: #FFFFFF;
+      border-radius: 24px;
+      max-width: 520px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 24px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border-soft);
+    }
+
+    .rules-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .rules-modal-close {
+      background: var(--bg-warm);
+      border: 1px solid var(--border-soft);
+      border-radius: 999px;
+      width: 34px;
+      height: 34px;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-main);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .rules-list {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .rule-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: var(--bg-warm);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .rule-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent-amber);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .rule-body-title {
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: var(--text-main);
+      margin-bottom: 2px;
+    }
+
+    .rule-body-desc {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
     /* Scoreboard */
     .score-box {
       display: grid;
@@ -1696,6 +1964,36 @@
       .board-wrapper {
         max-width: 100%;
       }
+      .kifu-view-sec {
+        padding: 12px 0 36px;
+      }
+      .kifu-top-bar {
+        margin-bottom: 10px;
+        gap: 8px;
+      }
+      .kifu-top-bar .tag-badge,
+      .kifu-top-bar p {
+        display: none;
+      }
+      .kifu-top-bar h2 {
+        font-size: 1.18rem !important;
+      }
+      .kifu-panel {
+        padding: 14px 12px;
+        border-radius: 18px;
+      }
+      .score-box {
+        padding: 8px 12px;
+        margin-bottom: 10px;
+      }
+      .snd-toggle-btn {
+        padding: 5px 9px;
+        font-size: 0.78rem;
+      }
+      .setup-summary-btn {
+        padding: 5px 11px;
+        font-size: 0.8rem;
+      }
       .form-control,
       .sgf-textarea {
         font-size: 16px !important;
@@ -2265,50 +2563,56 @@
             <h2 style="font-size: 1.65rem;" data-i18n="sgf_title">⚫⚪ Online Game Recorder & Graded AI</h2>
             <p style="font-size: 0.92rem; color: var(--text-muted);" data-i18n="sgf_sub">Switch between 5x5 to 19x19 boards, 5 AI difficulty levels, or 72 Go Intro (Lessons 1–24) Puzzles. Record SGF or send to your coach for review.</p>
           </div>
-          <button type="button" class="btn btn-outline" onclick="switchMainView('home')" data-i18n="back_home_btn">
-            ← Back to Programs & Trial Booking
-          </button>
+          <div class="kifu-top-actions">
+            <button type="button" class="snd-toggle-btn" id="openRulesBtn" onclick="openRulesModal()" style="padding: 8px 14px; font-size: 0.86rem;">
+              📖 4 Rules
+            </button>
+            <button type="button" class="btn btn-outline" onclick="switchMainView('home')" data-i18n="back_home_btn">
+              ← Back to Programs & Trial Booking
+            </button>
+          </div>
         </div>
 
         <div class="kifu-app-grid" id="kifuAppGrid">
           <!-- Left Column: Go Board & Controls -->
           <div class="kifu-panel">
-            <div class="kifu-top-pills">
-              <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-                <!-- Board Size Selector (5/7/9/13/19) -->
-                <div class="pill-group" id="boardSizeGroup">
-                  <span class="pill-label" data-i18n="lbl_size">Board</span>
-                  <select id="boardSizeSelect" class="pill-select" onchange="changeBoardSize()">
-                    <option value="5" data-i18n="sz_opt_5">5x5 (Kids Intro)</option>
-                    <option value="7" data-i18n="sz_opt_7">7x7 (Capture Practice)</option>
-                    <option value="9" selected data-i18n="sz_opt_9">9x9 (Beginner)</option>
-                    <option value="13" data-i18n="sz_opt_13">13x13 (Intermediate)</option>
-                    <option value="19" data-i18n="sz_opt_19">19x19 (Standard)</option>
-                  </select>
-                </div>
-
-                <!-- Mode Selector (Includes Go Intro Lessons 1-24 Puzzles) -->
-                <div class="pill-group">
-                  <span class="pill-label" data-i18n="lbl_mode">Mode</span>
-                  <select id="opponentSelect" class="pill-select" onchange="changeOpponent()">
-                    <option value="human" data-i18n="md_opt_human">👥 2-Player / Free Record</option>
-                    <option value="ai" data-i18n="md_opt_ai">🤖 vs Computer AI (White)</option>
-                    <option value="puzzle" data-i18n="md_opt_puzzle">🧩 Go Intro Lessons 1–24 Puzzles (72)</option>
-                  </select>
-                </div>
-
-                <!-- AI Difficulty Selector -->
-                <div class="pill-group highlight-ai" id="aiLevelGroup" style="display: none;">
-                  <span class="pill-label" data-i18n="lbl_level">Level</span>
-                  <select id="aiLevelSelect" class="pill-select" onchange="changeAILevel()">
-                    <option value="1" selected data-i18n="lv_opt_1">🌱 Lv.1 Gentle (For Novices)</option>
-                    <option value="2" data-i18n="lv_opt_2">🐣 Lv.2 Easy (~18k)</option>
-                    <option value="3" data-i18n="lv_opt_3">⚔️ Lv.3 Medium (~10k)</option>
-                    <option value="4" data-i18n="lv_opt_4">🔥 Lv.4 Strong (~5k)</option>
-                    <option value="5" data-i18n="lv_opt_5">👑 Lv.5 Master KataGo (Dan)</option>
-                  </select>
-                </div>
+            <!-- Synced native selects (preserved for accessibility & script parity) -->
+            <div class="sr-only-sync" aria-hidden="true">
+              <div id="boardSizeGroup">
+                <span data-i18n="lbl_size">Board</span>
+                <select id="boardSizeSelect" onchange="changeBoardSize()">
+                  <option value="5" data-i18n="sz_opt_5">5x5 (Kids Intro)</option>
+                  <option value="7" data-i18n="sz_opt_7">7x7 (Capture Practice)</option>
+                  <option value="9" selected data-i18n="sz_opt_9">9x9 (Beginner)</option>
+                  <option value="13" data-i18n="sz_opt_13">13x13 (Intermediate)</option>
+                  <option value="19" data-i18n="sz_opt_19">19x19 (Standard)</option>
+                </select>
               </div>
+              <div>
+                <span data-i18n="lbl_mode">Mode</span>
+                <select id="opponentSelect" onchange="changeOpponent()">
+                  <option value="human" data-i18n="md_opt_human">👥 2-Player / Free Record</option>
+                  <option value="ai" data-i18n="md_opt_ai">🤖 vs Computer AI (White)</option>
+                  <option value="puzzle" data-i18n="md_opt_puzzle">🧩 Go Intro Lessons 1–24 Puzzles (72)</option>
+                </select>
+              </div>
+              <div id="aiLevelGroup" style="display: none;">
+                <span data-i18n="lbl_level">Level</span>
+                <select id="aiLevelSelect" onchange="changeAILevel()">
+                  <option value="1" selected data-i18n="lv_opt_1">🌱 Lv.1 Gentle (For Novices)</option>
+                  <option value="2" data-i18n="lv_opt_2">🐣 Lv.2 Easy (~18k)</option>
+                  <option value="3" data-i18n="lv_opt_3">⚔️ Lv.3 Medium (~10k)</option>
+                  <option value="4" data-i18n="lv_opt_4">🔥 Lv.4 Strong (~5k)</option>
+                  <option value="5" data-i18n="lv_opt_5">👑 Lv.5 Master KataGo (Dan)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Punigo-Inspired Compact Top Play Bar -->
+            <div class="kifu-play-bar">
+              <button type="button" id="setupToggleBtn" class="setup-summary-btn" onclick="toggleSetupDrawer()" aria-expanded="false">
+                ⚙️ 9×9 · 2-Player · Komi 7.5 ▾
+              </button>
 
               <!-- Top Right Controls: Stone Faces + Lock Screen + Enlarge Board + Sound -->
               <div class="top-ctrl-btns">
@@ -2316,6 +2620,66 @@
                 <button type="button" id="lockScrollBtn" class="snd-toggle-btn" onclick="toggleScrollLock()" aria-pressed="false">🔓 Lock Screen</button>
                 <button type="button" id="zoomBoardBtn" class="snd-toggle-btn" onclick="toggleBoardZoom()">🔍 Enlarge Board</button>
                 <button type="button" id="sndBtn" class="snd-toggle-btn" onclick="toggleSound()">🔊 Sound</button>
+              </div>
+            </div>
+
+            <!-- Punigo-Inspired Collapsible Segmented Game Setup Drawer -->
+            <div id="gameSetupDrawer" class="setup-drawer" hidden>
+              <div class="seg-row">
+                <span class="seg-label" id="segLblMode">Mode</span>
+                <div class="seg-group" id="segModeGroup">
+                  <button type="button" class="seg-btn active" data-mode="human" onclick="selectSetupMode('human')">👥 2-Player</button>
+                  <button type="button" class="seg-btn" data-mode="ai" onclick="selectSetupMode('ai')">🤖 vs AI</button>
+                  <button type="button" class="seg-btn" data-mode="puzzle" onclick="selectSetupMode('puzzle')">🧩 L1–24 Puzzles (72)</button>
+                </div>
+              </div>
+
+              <div class="seg-row" id="segSizeRow">
+                <span class="seg-label" id="segLblSize">Board</span>
+                <div class="seg-group" id="segSizeGroup">
+                  <button type="button" class="seg-btn" data-size="5" onclick="selectSetupSize(5)">5×5</button>
+                  <button type="button" class="seg-btn" data-size="7" onclick="selectSetupSize(7)">7×7</button>
+                  <button type="button" class="seg-btn active" data-size="9" onclick="selectSetupSize(9)">9×9</button>
+                  <button type="button" class="seg-btn" data-size="13" onclick="selectSetupSize(13)">13×13</button>
+                  <button type="button" class="seg-btn" data-size="19" onclick="selectSetupSize(19)">19×19</button>
+                </div>
+              </div>
+
+              <div class="seg-row" id="segLevelRow" style="display: none;">
+                <span class="seg-label" id="segLblLevel">AI Level</span>
+                <div class="seg-group" id="segLevelGroup">
+                  <button type="button" class="seg-btn active" data-level="1" onclick="selectSetupLevel(1)">🌱 Lv.1 (~40k)</button>
+                  <button type="button" class="seg-btn" data-level="2" onclick="selectSetupLevel(2)">🐣 Lv.2 (~18k)</button>
+                  <button type="button" class="seg-btn" data-level="3" onclick="selectSetupLevel(3)">⚔️ Lv.3 (~10k)</button>
+                  <button type="button" class="seg-btn" data-level="4" onclick="selectSetupLevel(4)">🔥 Lv.4 (~5k)</button>
+                  <button type="button" class="seg-btn" data-level="5" onclick="selectSetupLevel(5)">👑 Lv.5 (Dan)</button>
+                </div>
+              </div>
+
+              <div class="seg-row" id="segStoneRow" style="display: none;">
+                <span class="seg-label" id="segLblStone">Your Stone</span>
+                <div class="seg-group" id="segStoneGroup">
+                  <button type="button" class="seg-btn active" data-color="1" onclick="selectPlayerStone(1)">⚫ Black (First)</button>
+                  <button type="button" class="seg-btn" data-color="2" onclick="selectPlayerStone(2)">⚪ White (Second)</button>
+                </div>
+              </div>
+
+              <div class="seg-row" id="segKomiRow">
+                <span class="seg-label" id="segLblKomi">Komi</span>
+                <div class="seg-group" id="segKomiGroup">
+                  <button type="button" class="seg-btn" data-komi="0" onclick="selectGameKomi(0)">0 (None)</button>
+                  <button type="button" class="seg-btn" data-komi="6.5" onclick="selectGameKomi(6.5)">6.5</button>
+                  <button type="button" class="seg-btn active" data-komi="7.5" onclick="selectGameKomi(7.5)">7.5 (Standard)</button>
+                </div>
+              </div>
+
+              <div class="setup-drawer-footer">
+                <button type="button" class="setup-share-btn" id="shareSetupBtn" onclick="copyPlaySetupLink()">
+                  🔗 Copy Direct Link
+                </button>
+                <button type="button" class="setup-start-btn" id="setupStartBtn" onclick="applySetupAndPlay()">
+                  ▶ Start &amp; Focus Board
+                </button>
               </div>
             </div>
 
@@ -2526,6 +2890,52 @@
       </div>
     </div>
   </footer>
+
+  <!-- 4 Simple Rules Modal (Punigo-Inspired Beginner Guide) -->
+  <div id="rulesModal" class="rules-modal-backdrop" hidden onclick="if (event.target === this) closeRulesModal()">
+    <div class="rules-modal-card" role="dialog" aria-modal="true" aria-labelledby="rulesModalTitle">
+      <div class="rules-modal-head">
+        <h3 id="rulesModalTitle" style="font-size: 1.18rem; font-weight: 800; color: var(--text-main); margin: 0;">
+          📖 4 Simple Rules of Go
+        </h3>
+        <button type="button" class="rules-modal-close" aria-label="Close" onclick="closeRulesModal()">✕</button>
+      </div>
+      <div class="rules-list">
+        <div class="rule-item">
+          <span class="rule-num">1</span>
+          <div>
+            <div class="rule-body-title" id="rule1Title">Take turns placing stones</div>
+            <div class="rule-body-desc" id="rule1Desc">Black plays first, then White. Place stones on line intersections, or Pass when no useful moves remain.</div>
+          </div>
+        </div>
+        <div class="rule-item">
+          <span class="rule-num">2</span>
+          <div>
+            <div class="rule-body-title" id="rule2Title">Surround to capture</div>
+            <div class="rule-body-desc" id="rule2Desc">A stone or connected group with zero empty adjacent points (liberties) is captured and removed from the board.</div>
+          </div>
+        </div>
+        <div class="rule-item">
+          <span class="rule-num">3</span>
+          <div>
+            <div class="rule-body-title" id="rule3Title">No immediate Ko repeat</div>
+            <div class="rule-body-desc" id="rule3Desc">You cannot play a move that immediately recreates the exact previous board position (play elsewhere first!).</div>
+          </div>
+        </div>
+        <div class="rule-item">
+          <span class="rule-num">4</span>
+          <div>
+            <div class="rule-body-title" id="rule4Title">Two passes end the game</div>
+            <div class="rule-body-desc" id="rule4Desc">When both players pass consecutively, the game ends. Whoever controls more stones + surrounded territory (plus Komi) wins!</div>
+          </div>
+        </div>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap;">
+        <button type="button" class="setup-share-btn" id="rulesCloseBtn" onclick="closeRulesModal()">Got it</button>
+        <button type="button" class="setup-start-btn" id="rulesQuick5Btn" onclick="startQuick5x5Intro()">🌱 Play 5×5 Intro vs AI</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Toast Notification Element -->
   <div id="toastEl" class="toast-msg" role="status" aria-live="polite"></div>
@@ -3140,7 +3550,9 @@
     let playInterval = null;
     let vsAI = false;
     let aiLevel = 1;
+    let playerColor = 1; // 1 = Black (first), 2 = White (second)
     let aiColor = 2;
+    let GAME_KOMI = 7.5;
     let isAIThinking = false;
     let gameSessionId = 0;
     let sgfSetupB = [];
@@ -3150,9 +3562,51 @@
     let estActive = false;
     let estOwnership = null;
 
-    // Cute Capture Pop & Sparkle Animation Engine
+    // Cute Capture Pop & Sparkle Animation Engine + Punigo Squishy Drop & Illegal Flash
     let captureAnims = [];
     let captureAnimRafId = null;
+    let stoneDropAnim = null;
+    let stoneDropRafId = null;
+    let illegalFlash = null;
+    let illegalFlashRafId = null;
+
+    function triggerStoneDropAnim(x, y) {
+      if (x < 0 || y < 0) return;
+      stoneDropAnim = { x, y, start: performance.now(), duration: 220 };
+      if (!stoneDropRafId) {
+        const step = () => {
+          if (!stoneDropAnim) { stoneDropRafId = null; return; }
+          if (performance.now() - stoneDropAnim.start >= stoneDropAnim.duration) {
+            stoneDropAnim = null;
+            stoneDropRafId = null;
+            drawBoard();
+            return;
+          }
+          drawBoard();
+          stoneDropRafId = requestAnimationFrame(step);
+        };
+        stoneDropRafId = requestAnimationFrame(step);
+      }
+    }
+
+    function triggerIllegalFlash(x, y, reason) {
+      illegalFlash = { x, y, reason, start: performance.now(), duration: 680 };
+      showToast(reason === 'ko' ? kt("illegalKoToast") : kt("illegalSuicideToast"));
+      if (!illegalFlashRafId) {
+        const step = () => {
+          if (!illegalFlash) { illegalFlashRafId = null; return; }
+          if (performance.now() - illegalFlash.start >= illegalFlash.duration) {
+            illegalFlash = null;
+            illegalFlashRafId = null;
+            drawBoard();
+            return;
+          }
+          drawBoard();
+          illegalFlashRafId = requestAnimationFrame(step);
+        };
+        illegalFlashRafId = requestAnimationFrame(step);
+      }
+    }
 
     function clearCaptureEffects() {
       captureAnims = [];
@@ -3443,7 +3897,48 @@
           3: "AI (Lv.3 Medium)",
           4: "AI (Lv.4 Strong)",
           5: "KataGo (Lv.5 Master)"
-        }
+        },
+        openRulesBtn: "📖 4 Rules",
+        segLblMode: "Mode",
+        segLblSize: "Board",
+        segLblLevel: "AI Level",
+        segLblStone: "Your Stone",
+        segLblKomi: "Komi",
+        segModeHuman: "👥 2-Player",
+        segModeAI: "🤖 vs AI",
+        segModePuzzle: "🧩 L1–24 Puzzles (72)",
+        segLv1: "🌱 Lv.1 (~40k)",
+        segLv2: "🐣 Lv.2 (~18k)",
+        segLv3: "⚔️ Lv.3 (~10k)",
+        segLv4: "🔥 Lv.4 (~5k)",
+        segLv5: "👑 Lv.5 (Dan)",
+        segStoneBlack: "⚫ Black (First)",
+        segStoneWhite: "⚪ White (Second)",
+        segKomi0: "0 (None)",
+        segKomi65: "6.5",
+        segKomi75: "7.5 (Standard)",
+        shareSetupBtn: "🔗 Copy Direct Link",
+        setupStartBtn: "▶ Start & Focus Board",
+        shareCopiedToast: "🔗 Play link copied! Share it to open this exact board setup.",
+        illegalSuicideToast: "🚫 Forbidden point (0 liberties — suicide is not allowed)!",
+        illegalKoToast: "🚫 Ko rule: cannot immediately recapture — play elsewhere first!",
+        aiPlaysFirstToast: "🤖 AI (Black) makes the first move!",
+        summaryHuman: "2-Player",
+        summaryPuzzle: "L1–24 Puzzles",
+        summaryBlack: "Black",
+        summaryWhite: "White",
+        summaryKomi: "Komi",
+        rulesModalTitle: "📖 4 Simple Rules of Go",
+        rule1Title: "Take turns placing stones",
+        rule1Desc: "Black plays first, then White. Place stones on line intersections, or Pass when no useful moves remain.",
+        rule2Title: "Surround to capture",
+        rule2Desc: "A stone or connected group with zero empty adjacent points (liberties) is captured and removed from the board.",
+        rule3Title: "No immediate Ko repeat",
+        rule3Desc: "You cannot play a move that immediately recreates the exact previous board position (play elsewhere first!).",
+        rule4Title: "Two passes end the game",
+        rule4Desc: "When both players pass consecutively, the game ends. Whoever controls more stones + surrounded territory (plus Komi) wins!",
+        rulesCloseBtn: "Got it",
+        rulesQuick5Btn: "🌱 Play 5×5 Intro vs AI"
       },
       zh: {
         sndOn: "🔊 音效",
@@ -3520,7 +4015,48 @@
           3: "AI (Lv.3 进阶)",
           4: "AI (Lv.4 中级)",
           5: "KataGo (Lv.5 宗师)"
-        }
+        },
+        openRulesBtn: "📖 4条规则",
+        segLblMode: "对局模式",
+        segLblSize: "棋盘大小",
+        segLblLevel: "AI 棋力",
+        segLblStone: "您的执子",
+        segLblKomi: "贴目设置",
+        segModeHuman: "👥 双人记谱",
+        segModeAI: "🤖 AI 对弈",
+        segModePuzzle: "🧩 启蒙 72 题",
+        segLv1: "🌱 Lv.1 启蒙(40k)",
+        segLv2: "🐣 Lv.2 初级(18k)",
+        segLv3: "⚔️ Lv.3 进阶(10k)",
+        segLv4: "🔥 Lv.4 中级(5k)",
+        segLv5: "👑 Lv.5 宗师(段位)",
+        segStoneBlack: "⚫ 执黑先行",
+        segStoneWhite: "⚪ 执白后行",
+        segKomi0: "不贴目 (0)",
+        segKomi65: "贴 6.5 目",
+        segKomi75: "贴 7.5 目 (标准)",
+        shareSetupBtn: "🔗 复制直达链接",
+        setupStartBtn: "▶ 开始对局并聚焦棋盘",
+        shareCopiedToast: "🔗 对局直达链接已复制！发给学员打开即可直接进入此设置。",
+        illegalSuicideToast: "🚫 禁入点：落在这里没有气哦（不能自杀）！",
+        illegalKoToast: "🚫 打劫规则：不能立刻回提，请先在其他地方走一手！",
+        aiPlaysFirstToast: "🤖 电脑执黑，由 AI 先下第一手！",
+        summaryHuman: "双人记谱",
+        summaryPuzzle: "启蒙72题",
+        summaryBlack: "执黑",
+        summaryWhite: "执白",
+        summaryKomi: "贴",
+        rulesModalTitle: "📖 围棋 4 条入门规则",
+        rule1Title: "黑白交替落子（也可虚手）",
+        rule1Desc: "黑棋先下、白棋后下，棋子下在线条的交叉点上；觉得没有地方可下时可选择「虚手 (Pass)」。",
+        rule2Title: "没有气就会被提掉",
+        rule2Desc: "棋子上下左右相连的空点叫做「气」。当一颗子或一整块棋没有气时，就会被对方从棋盘上提走。",
+        rule3Title: "打劫不能立刻回提",
+        rule3Desc: "不能下出立刻还原上一手盘面的着法（打劫），必须先在别处走一手「劫材」后才能回提。",
+        rule4Title: "双方虚手终局数子",
+        rule4Desc: "当黑白双方连续虚手时对局结束，比拼谁围住的地盘与棋子总数更多（加上贴目）即获胜！",
+        rulesCloseBtn: "我知道啦",
+        rulesQuick5Btn: "🌱 立即试玩 5×5 启蒙 AI"
       }
     };
 
@@ -3630,12 +4166,287 @@
       setScrollLock(!isScrollLocked, false);
     }
 
+    // ================= Punigo-Inspired Setup Drawer, Komi, Your Stone, 4 Rules & Deep Links =================
+    function toggleSetupDrawer(forceState) {
+      const drawer = document.getElementById('gameSetupDrawer');
+      const btn = document.getElementById('setupToggleBtn');
+      if (!drawer || !btn) return;
+      const shouldOpen = (typeof forceState === 'boolean') ? forceState : drawer.hidden;
+      drawer.hidden = !shouldOpen;
+      btn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+      updateSetupDrawerUI();
+    }
+
+    function updateSetupDrawerUI() {
+      const modeVal = isPuzzleMode ? 'puzzle' : (vsAI ? 'ai' : 'human');
+
+      // Update active segmented buttons
+      document.querySelectorAll('#segModeGroup .seg-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.mode === modeVal);
+      });
+      document.querySelectorAll('#segSizeGroup .seg-btn').forEach(b => {
+        b.classList.toggle('active', parseInt(b.dataset.size, 10) === BOARD_SIZE);
+      });
+      document.querySelectorAll('#segLevelGroup .seg-btn').forEach(b => {
+        b.classList.toggle('active', parseInt(b.dataset.level, 10) === aiLevel);
+      });
+      document.querySelectorAll('#segStoneGroup .seg-btn').forEach(b => {
+        b.classList.toggle('active', parseInt(b.dataset.color, 10) === playerColor);
+      });
+      document.querySelectorAll('#segKomiGroup .seg-btn').forEach(b => {
+        b.classList.toggle('active', parseFloat(b.dataset.komi) === GAME_KOMI);
+      });
+
+      // Contextual visibility of rows
+      const sizeRow = document.getElementById('segSizeRow');
+      const lvRow = document.getElementById('segLevelRow');
+      const stoneRow = document.getElementById('segStoneRow');
+      const komiRow = document.getElementById('segKomiRow');
+      if (sizeRow) sizeRow.style.display = isPuzzleMode ? 'none' : 'flex';
+      if (lvRow) lvRow.style.display = vsAI ? 'flex' : 'none';
+      if (stoneRow) stoneRow.style.display = vsAI ? 'flex' : 'none';
+      if (komiRow) komiRow.style.display = isPuzzleMode ? 'none' : 'flex';
+
+      // Bilingual labels inside setup drawer & rules modal
+      const labelMap = {
+        openRulesBtn: "openRulesBtn",
+        segLblMode: "segLblMode",
+        segLblSize: "segLblSize",
+        segLblLevel: "segLblLevel",
+        segLblStone: "segLblStone",
+        segLblKomi: "segLblKomi",
+        shareSetupBtn: "shareSetupBtn",
+        setupStartBtn: "setupStartBtn",
+        rulesModalTitle: "rulesModalTitle",
+        rule1Title: "rule1Title",
+        rule1Desc: "rule1Desc",
+        rule2Title: "rule2Title",
+        rule2Desc: "rule2Desc",
+        rule3Title: "rule3Title",
+        rule3Desc: "rule3Desc",
+        rule4Title: "rule4Title",
+        rule4Desc: "rule4Desc",
+        rulesCloseBtn: "rulesCloseBtn",
+        rulesQuick5Btn: "rulesQuick5Btn"
+      };
+      Object.keys(labelMap).forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = kt(labelMap[id]);
+      });
+
+      const modeBtns = { human: "segModeHuman", ai: "segModeAI", puzzle: "segModePuzzle" };
+      document.querySelectorAll('#segModeGroup .seg-btn').forEach(b => {
+        if (modeBtns[b.dataset.mode]) b.textContent = kt(modeBtns[b.dataset.mode]);
+      });
+      const lvBtns = { "1": "segLv1", "2": "segLv2", "3": "segLv3", "4": "segLv4", "5": "segLv5" };
+      document.querySelectorAll('#segLevelGroup .seg-btn').forEach(b => {
+        if (lvBtns[b.dataset.level]) b.textContent = kt(lvBtns[b.dataset.level]);
+      });
+      document.querySelectorAll('#segStoneGroup .seg-btn').forEach(b => {
+        b.textContent = b.dataset.color === "1" ? kt("segStoneBlack") : kt("segStoneWhite");
+      });
+      const komiBtns = { "0": "segKomi0", "6.5": "segKomi65", "7.5": "segKomi75" };
+      document.querySelectorAll('#segKomiGroup .seg-btn').forEach(b => {
+        if (komiBtns[b.dataset.komi]) b.textContent = kt(komiBtns[b.dataset.komi]);
+      });
+
+      // Update compact summary pill text
+      const toggleBtn = document.getElementById('setupToggleBtn');
+      const drawer = document.getElementById('gameSetupDrawer');
+      if (toggleBtn) {
+        const arrow = (drawer && !drawer.hidden) ? "▴" : "▾";
+        if (isPuzzleMode) {
+          toggleBtn.textContent = `⚙️ 9×9 · ${kt("summaryPuzzle")} ${arrow}`;
+        } else if (vsAI) {
+          const stoneTxt = playerColor === 1 ? kt("summaryBlack") : kt("summaryWhite");
+          toggleBtn.textContent = `⚙️ ${BOARD_SIZE}×${BOARD_SIZE} · AI Lv.${aiLevel} · ${stoneTxt} · ${kt("summaryKomi")}${GAME_KOMI} ${arrow}`;
+        } else {
+          toggleBtn.textContent = `⚙️ ${BOARD_SIZE}×${BOARD_SIZE} · ${kt("summaryHuman")} · ${kt("summaryKomi")}${GAME_KOMI} ${arrow}`;
+        }
+      }
+    }
+
+    function selectSetupMode(mode) {
+      const sel = document.getElementById('opponentSelect');
+      if (sel) sel.value = mode;
+      changeOpponent();
+      updateSetupDrawerUI();
+    }
+
+    function selectSetupSize(size) {
+      const s = parseInt(size, 10) || 9;
+      // Punigo-style smart default Komi: 0 on 5x5/7x7 beginner boards, 7.5 on 9x9+
+      GAME_KOMI = s < 9 ? 0 : 7.5;
+      const sel = document.getElementById('boardSizeSelect');
+      if (sel) sel.value = String(s);
+      changeBoardSize();
+      updateSetupDrawerUI();
+    }
+
+    function selectSetupLevel(level) {
+      const sel = document.getElementById('aiLevelSelect');
+      if (sel) sel.value = String(level);
+      changeAILevel();
+      updateSetupDrawerUI();
+    }
+
+    function selectPlayerStone(color) {
+      playerColor = (parseInt(color, 10) === 2) ? 2 : 1;
+      aiColor = playerColor === 1 ? 2 : 1;
+      syncMetaNames();
+      updateSetupDrawerUI();
+      if (vsAI && !isPuzzleMode) {
+        initGameEngine(BOARD_SIZE);
+        if (aiColor === 1) {
+          showToast(kt("aiPlaysFirstToast"));
+          triggerAI();
+        } else {
+          document.getElementById('moveInfo').innerText = kt("aiReady");
+        }
+      }
+    }
+
+    function selectGameKomi(komi) {
+      GAME_KOMI = parseFloat(komi);
+      if (Number.isNaN(GAME_KOMI)) GAME_KOMI = 7.5;
+      if (typeof kgEvalCache !== 'undefined' && kgEvalCache.clear) kgEvalCache.clear();
+      exportSgfToBox();
+      updateSetupDrawerUI();
+      if (estActive) runEstimateAnalysis();
+    }
+
+    function applySetupAndPlay() {
+      toggleSetupDrawer(false);
+      scrollBoardIntoView('smooth');
+    }
+
+    function buildPlayShareUrl() {
+      const url = new URL(window.location.href);
+      url.search = "";
+      url.hash = "";
+      url.searchParams.set("view", "kifu");
+      const modeVal = isPuzzleMode ? "puzzle" : (vsAI ? "ai" : "human");
+      url.searchParams.set("mode", modeVal);
+      if (!isPuzzleMode) {
+        url.searchParams.set("size", String(BOARD_SIZE));
+        url.searchParams.set("km", String(GAME_KOMI));
+      }
+      if (vsAI) {
+        url.searchParams.set("lv", String(aiLevel));
+        url.searchParams.set("c", playerColor === 2 ? "w" : "b");
+      }
+      return url.toString();
+    }
+
+    function copyPlaySetupLink() {
+      const link = buildPlayShareUrl();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).then(() => {
+          showToast(kt("shareCopiedToast"));
+        }).catch(() => {
+          showToast(link);
+        });
+      } else {
+        showToast(link);
+      }
+    }
+
+    function openRulesModal() {
+      const modal = document.getElementById('rulesModal');
+      if (!modal) return;
+      updateSetupDrawerUI();
+      modal.hidden = false;
+    }
+
+    function closeRulesModal() {
+      const modal = document.getElementById('rulesModal');
+      if (modal) modal.hidden = true;
+    }
+
+    function startQuick5x5Intro() {
+      closeRulesModal();
+      playerColor = 1;
+      aiColor = 2;
+      GAME_KOMI = 0;
+      const szSel = document.getElementById('boardSizeSelect');
+      const lvSel = document.getElementById('aiLevelSelect');
+      const opSel = document.getElementById('opponentSelect');
+      if (szSel) szSel.value = "5";
+      if (lvSel) lvSel.value = "1";
+      if (opSel) opSel.value = "ai";
+      aiLevel = 1;
+      BOARD_SIZE = 5;
+      vsAI = true;
+      isPuzzleMode = false;
+      changeOpponent();
+      toggleSetupDrawer(false);
+      scrollBoardIntoView('smooth');
+    }
+
+    function applyUrlPlayParams() {
+      const params = new URLSearchParams(window.location.search);
+      const hasPlayParams = params.has("size") || params.has("mode") || params.has("lv") || params.has("r") || params.has("c") || params.has("km") || params.get("view") === "kifu";
+      if (!hasPlayParams) return;
+
+      switchMainView('kifu');
+
+      const sizeParam = parseInt(params.get("size"), 10);
+      if ([5, 7, 9, 13, 19].includes(sizeParam)) {
+        BOARD_SIZE = sizeParam;
+        GAME_KOMI = sizeParam < 9 ? 0 : 7.5;
+        const szSel = document.getElementById('boardSizeSelect');
+        if (szSel) szSel.value = String(sizeParam);
+      }
+
+      if (params.has("km")) {
+        const km = parseFloat(params.get("km"));
+        if (!Number.isNaN(km) && km >= 0 && km <= 20) GAME_KOMI = km;
+      }
+
+      const cParam = (params.get("c") || "").toLowerCase();
+      if (cParam === "w") { playerColor = 2; aiColor = 1; }
+      else if (cParam === "b") { playerColor = 1; aiColor = 2; }
+
+      const lvParam = parseInt(params.get("lv"), 10);
+      const rParam = (params.get("r") || "").toLowerCase();
+      if (lvParam >= 1 && lvParam <= 5) {
+        aiLevel = lvParam;
+      } else if (rParam) {
+        if (rParam.includes("40") || rParam.includes("30") || rParam.includes("25")) aiLevel = 1;
+        else if (rParam.includes("20") || rParam.includes("18") || rParam.includes("15")) aiLevel = 2;
+        else if (rParam.includes("10") || rParam.includes("8")) aiLevel = 3;
+        else if (rParam.includes("5") || rParam.includes("3")) aiLevel = 4;
+        else if (rParam.includes("d") || rParam.includes("1k")) aiLevel = 5;
+      }
+      const lvSel = document.getElementById('aiLevelSelect');
+      if (lvSel) lvSel.value = String(aiLevel);
+
+      let modeParam = (params.get("mode") || "").toLowerCase();
+      if (!modeParam && (params.has("lv") || params.has("r") || params.has("c"))) modeParam = "ai";
+      if (["human", "ai", "puzzle"].includes(modeParam)) {
+        const opSel = document.getElementById('opponentSelect');
+        if (opSel) opSel.value = modeParam;
+        changeOpponent();
+      } else {
+        initGameEngine(BOARD_SIZE);
+        syncMetaNames();
+      }
+      updateSetupDrawerUI();
+    }
+
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && currentView === 'kifu') {
-        if (isScrollLocked) {
-          setScrollLock(false, false);
-        } else if (isBoardZoomed) {
-          toggleBoardZoom();
+      if (e.key === 'Escape') {
+        const rulesModal = document.getElementById('rulesModal');
+        if (rulesModal && !rulesModal.hidden) {
+          closeRulesModal();
+          return;
+        }
+        if (currentView === 'kifu') {
+          if (isScrollLocked) {
+            setScrollLock(false, false);
+          } else if (isBoardZoomed) {
+            toggleBoardZoom();
+          }
         }
       }
     });
@@ -3762,6 +4573,7 @@
       updateFaceBtnUI();
       updateLockBtnUI();
       updateZoomBtnUI();
+      updateSetupDrawerUI();
       updateAutoPlayBtnUI();
       updateMarkBtnUI();
       updateNavTooltips();
@@ -3924,8 +4736,14 @@
       if (notesEl) notesEl.value = "";
       initGameEngine(BOARD_SIZE);
       soundPut();
-      showToast(kt("newGameReadyToast"));
-      scrollBoardIntoView('smooth');
+      if (vsAI && aiColor === 1) {
+        showToast(kt("aiPlaysFirstToast"));
+        scrollBoardIntoView('smooth');
+        triggerAI();
+      } else {
+        showToast(kt("newGameReadyToast"));
+        scrollBoardIntoView('smooth');
+      }
     }
 
     function rebuildBoardToMove(targetMove, triggerCaptureFx = false) {
@@ -4120,6 +4938,7 @@
 
       rebuildBoardToMove(moves.length, true);
       if (x >= 0) {
+        triggerStoneDropAnim(x, y);
         soundPut();
         if (capB + capW > prevCaps) soundCapture();
       } else {
@@ -4262,6 +5081,33 @@
             ctx.lineWidth = 1;
             ctx.strokeRect(cx - sz / 2, cy - sz / 2, sz, sz);
           }
+        }
+      }
+
+      if (illegalFlash) {
+        const elapsed = performance.now() - illegalFlash.start;
+        if (elapsed < illegalFlash.duration) {
+          const t = elapsed / illegalFlash.duration;
+          const alpha = Math.max(0, 1 - t * t);
+          const fx = MARGIN + illegalFlash.x * GRID_SIZE;
+          const fy = MARGIN + illegalFlash.y * GRID_SIZE;
+          const fr = GRID_SIZE * (0.36 + 0.08 * Math.sin(t * Math.PI * 3));
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(fx, fy, fr, 0, 2 * Math.PI);
+          ctx.fillStyle = `rgba(220, 38, 38, ${(alpha * 0.18).toFixed(3)})`;
+          ctx.fill();
+          ctx.strokeStyle = `rgba(220, 38, 38, ${(alpha * 0.92).toFixed(3)})`;
+          ctx.lineWidth = Math.max(2.4, GRID_SIZE * 0.08);
+          ctx.stroke();
+          const d = fr * 0.45;
+          ctx.beginPath();
+          ctx.moveTo(fx - d, fy - d);
+          ctx.lineTo(fx + d, fy + d);
+          ctx.moveTo(fx + d, fy - d);
+          ctx.lineTo(fx - d, fy + d);
+          ctx.stroke();
+          ctx.restore();
         }
       }
 
@@ -4410,6 +5256,22 @@
       const cy = MARGIN + y * GRID_SIZE;
       const r = GRID_SIZE * 0.465;
 
+      let squishActive = false;
+      if (stoneDropAnim && stoneDropAnim.x === x && stoneDropAnim.y === y) {
+        const dt = (performance.now() - stoneDropAnim.start) / stoneDropAnim.duration;
+        if (dt >= 0 && dt < 1) {
+          squishActive = true;
+          const damp = 1 - dt;
+          const wave = Math.sin(dt * Math.PI * 2.5);
+          const scaleX = 1 + 0.16 * wave * damp;
+          const scaleY = 1 - 0.14 * wave * damp;
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(scaleX, scaleY);
+          ctx.translate(-cx, -cy);
+        }
+      }
+
       ctx.save();
       ctx.beginPath();
       ctx.arc(cx + r * 0.1, cy + r * 0.12, r, 0, 2 * Math.PI);
@@ -4469,6 +5331,8 @@
           ctx.fillText(String(moveNo), cx, cy + fs * 0.04);
         }
       }
+
+      if (squishActive) ctx.restore();
     }
 
     function getBoardCoordFromClient(clientX, clientY) {
@@ -4505,7 +5369,13 @@
       }
 
       if (vsAI && nextTurnColor() === aiColor) return;
-      if (commitMove(pt.x, pt.y, nextTurnColor())) {
+      const turn = nextTurnColor();
+      if (board[pt.y][pt.x] === 0 && !isLegalMove(pt.x, pt.y, turn)) {
+        const isKo = Boolean(koPoint && koPoint.x === pt.x && koPoint.y === pt.y);
+        triggerIllegalFlash(pt.x, pt.y, isKo ? 'ko' : 'suicide');
+        return;
+      }
+      if (commitMove(pt.x, pt.y, turn)) {
         if (vsAI && nextTurnColor() === aiColor) {
           triggerAI();
         }
@@ -4685,8 +5555,8 @@
     function syncMetaNames() {
       const pb = document.getElementById('metaPB').value.trim();
       const pw = document.getElementById('metaPW').value.trim();
-      document.getElementById('dispPB').innerText = pb || kt("blackDefault");
-      document.getElementById('dispPW').innerText = pw || (vsAI ? getAIName(aiLevel) : kt("whiteDefault"));
+      document.getElementById('dispPB').innerText = pb || (vsAI && aiColor === 1 ? getAIName(aiLevel) : kt("blackDefault"));
+      document.getElementById('dispPW').innerText = pw || (vsAI && aiColor === 2 ? getAIName(aiLevel) : kt("whiteDefault"));
       exportSgfToBox();
     }
 
@@ -4734,10 +5604,13 @@
       const wasAIThinking = isAIThinking;
       gameSessionId++;
       isAIThinking = false;
-      const steps = (!wasAIThinking && vsAI && curMove >= 2 && nextTurnColor() === 1) ? 2 : 1;
+      const steps = (!wasAIThinking && vsAI && curMove >= 2 && nextTurnColor() !== aiColor) ? 2 : 1;
       moves = moves.slice(0, Math.max(0, curMove - steps));
       rebuildBoardToMove(moves.length);
       exportSgfToBox();
+      if (vsAI && !isPuzzleMode && nextTurnColor() === aiColor) {
+        triggerAI();
+      }
     }
 
     function passTurn(isAI = false) {
@@ -4782,6 +5655,7 @@
       }
       const size = parseInt(document.getElementById('boardSizeSelect').value, 10) || 9;
       initGameEngine(size);
+      updateSetupDrawerUI();
       if (vsAI && aiLevel >= 3) {
         if (BOARD_SIZE < 9) {
           showToast(kt("aiSmallBoardNotice"));
@@ -4793,6 +5667,9 @@
             showToast(kt("aiLoadErr"));
           }
         }
+      }
+      if (vsAI && aiColor === 1) {
+        triggerAI();
       }
     }
 
@@ -5438,7 +6315,7 @@
         : '';
       const fullHist = extraMove ? hist.concat([extraMove]) : hist;
       const hKey = fullHist.map(m => `${m.c}:${m.p}`).join(',');
-      return `${boardSize}|${pla}|${setupKey}|${hKey}`;
+      return `${boardSize}|${GAME_KOMI}|${pla}|${setupKey}|${hKey}`;
     }
 
     function runKataGoEval(boardSize, hist, pla, extraMove = null) {
@@ -5453,7 +6330,7 @@
         }
         const sess = await ensureKataGoLoaded();
         const enc = kgEncs[boardSize] || (kgEncs[boardSize] = KGEnc(boardSize));
-        const r = enc.encode({ b: sgfSetupB, w: sgfSetupW }, hist, 7.5, pla, extraMove);
+        const r = enc.encode({ b: sgfSetupB, w: sgfSetupW }, hist, GAME_KOMI, pla, extraMove);
 
         const tensorBin = new ort.Tensor("float32", r.bin, [1, 22, boardSize, boardSize]);
         const tensorGlob = new ort.Tensor("float32", r.glob, [1, 19]);
@@ -5498,11 +6375,13 @@
       if (isPuzzleMode) {
         populatePuzzleSelector();
         loadPuzzleByIndex(curPuzzleIdx);
+        updateSetupDrawerUI();
         return;
       }
 
       syncMetaNames();
       initGameEngine(BOARD_SIZE);
+      updateSetupDrawerUI();
       if (vsAI && aiLevel >= 3) {
         if (BOARD_SIZE < 9) {
           document.getElementById('moveInfo').innerText = kt("aiReady");
@@ -5518,11 +6397,16 @@
       } else if (vsAI) {
         document.getElementById('moveInfo').innerText = kt("aiReady");
       }
+      if (vsAI && aiColor === 1) {
+        showToast(kt("aiPlaysFirstToast"));
+        triggerAI();
+      }
     }
 
     async function changeAILevel() {
       aiLevel = parseInt(document.getElementById('aiLevelSelect').value, 10);
       syncMetaNames();
+      updateSetupDrawerUI();
       if (vsAI && aiLevel >= 3) {
         if (BOARD_SIZE < 9) {
           showToast(kt("aiSmallBoardNotice"));
@@ -6257,14 +7141,14 @@
         }
       }
 
-      const diff = scoreB - scoreW;
+      const diff = Math.round((scoreB - (scoreW + GAME_KOMI)) * 10) / 10;
       const winB = Math.max(5, Math.min(95, Math.round(50 + diff * 6)));
       document.getElementById('estWinBarFill').style.width = winB + "%";
       document.getElementById('estBlackWin').innerText = kt("estBlackSmall").replace("{s}", scoreB).replace("{p}", winB);
       document.getElementById('estWhiteWin').innerText = kt("estWhiteSmall").replace("{s}", scoreW).replace("{p}", 100 - winB);
-      document.getElementById('estSourceNote').innerText = kt("estNoteSmall");
+      document.getElementById('estSourceNote').innerText = `${kt("summaryKomi")} ${GAME_KOMI} · ${kt("estNoteSmall")}`;
       document.getElementById('estLeadText').innerText =
-        diff === 0 ? kt("estEven") : (diff > 0 ? kt("estBlackLead").replace("{n}", diff) : kt("estWhiteLead").replace("{n}", Math.abs(diff)));
+        Math.abs(diff) < 0.05 ? kt("estEven") : (diff > 0 ? kt("estBlackLead").replace("{n}", diff) : kt("estWhiteLead").replace("{n}", Math.abs(diff)));
       drawBoard();
     }
 
@@ -6277,7 +7161,9 @@
 
       const mySession = gameSessionId;
       document.getElementById('estLeadText').innerText = kt("estAnalyzing");
-      document.getElementById('estSourceNote').innerText = kt("estNoteKata");
+      document.getElementById('estSourceNote').innerText = currentLang === 'zh'
+        ? `贴 ${GAME_KOMI} 目 · KataGo b15`
+        : `Komi ${GAME_KOMI} · KataGo b15`;
       try {
         const pla = nextTurnColor();
         const evalRes = await runKataGoEval(BOARD_SIZE, getEncodedHistory(), pla);
@@ -6314,9 +7200,9 @@
     }
 
     function exportSgfToBox() {
-      const pb = sanitizeSgfField(document.getElementById('metaPB').value) || "Black";
-      const pw = sanitizeSgfField(document.getElementById('metaPW').value) || (vsAI ? getAIName(aiLevel) : "White");
-      let sgf = `(;GM[1]FF[4]SZ[${BOARD_SIZE}]KM[7.5]PB[${pb}]PW[${pw}]`;
+      const pb = sanitizeSgfField(document.getElementById('metaPB').value) || (vsAI && aiColor === 1 ? getAIName(aiLevel) : "Black");
+      const pw = sanitizeSgfField(document.getElementById('metaPW').value) || (vsAI && aiColor === 2 ? getAIName(aiLevel) : "White");
+      let sgf = `(;GM[1]FF[4]SZ[${BOARD_SIZE}]KM[${GAME_KOMI}]PB[${pb}]PW[${pw}]`;
 
       const setupB = (isPuzzleMode && PUZZLE_BANK[curPuzzleIdx]) ? (PUZZLE_BANK[curPuzzleIdx].b || []) : sgfSetupB;
       const setupW = (isPuzzleMode && PUZZLE_BANK[curPuzzleIdx]) ? (PUZZLE_BANK[curPuzzleIdx].w || []) : sgfSetupW;
@@ -6644,8 +7530,10 @@
       updateLockBtnUI();
       updateMarkBtnUI();
       updateZoomBtnUI();
+      updateSetupDrawerUI();
       updateNavTooltips();
       resizeBoardCanvas();
+      applyUrlPlayParams();
 
       if (window.ResizeObserver) {
         new ResizeObserver(() => resizeBoardCanvas()).observe(canvas.parentElement);
