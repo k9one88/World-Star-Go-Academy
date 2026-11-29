@@ -2387,7 +2387,7 @@
                     <button type="button" class="pass-btn-primary" id="passNewGameBtn" style="display: none;" onclick="startNewGame()">
                       ✨ New Game / Play Again
                     </button>
-                    <button type="button" class="pass-btn-secondary" id="passContinueBtn" onclick="hidePassNotice()">
+                    <button type="button" class="pass-btn-secondary" id="passContinueBtn" onclick="onPassNoticeSecondaryClick()">
                       👀 Keep Playing (Close Notice)
                     </button>
                   </div>
@@ -3716,6 +3716,20 @@
       if (box) box.hidden = true;
     }
 
+    function onPassNoticeSecondaryClick() {
+      const wasGameOver = (passNoticeState === 'game-over');
+      hidePassNotice();
+      if (wasGameOver) {
+        if (isScrollLocked) setScrollLock(false, true);
+        const estEl = document.getElementById('estPanel');
+        if (estEl && !estEl.hidden) {
+          requestAnimationFrame(() => {
+            estEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          });
+        }
+      }
+    }
+
     function updateAutoPlayBtnUI() {
       const btn = document.getElementById('btnAutoPlay');
       if (!btn) return;
@@ -3871,10 +3885,39 @@
       exportSgfToBox();
     }
 
+    function scrollBoardIntoView(behavior = 'smooth') {
+      const targetEl = document.querySelector('#view-kifu .score-box') || canvas.parentElement || canvas;
+      if (!targetEl) return;
+      const headerEl = document.querySelector('header');
+      const headerPos = headerEl ? getComputedStyle(headerEl).position : '';
+      const stickyOffset = (headerPos === 'sticky' || headerPos === 'fixed')
+        ? headerEl.getBoundingClientRect().height
+        : 0;
+
+      const doScroll = () => {
+        const rect = targetEl.getBoundingClientRect();
+        const targetTop = Math.max(0, Math.round(rect.top + window.scrollY - stickyOffset - 12));
+        if (isScrollLocked) {
+          document.documentElement.classList.remove('kifu-scroll-locked');
+          document.body.classList.remove('kifu-scroll-locked');
+          window.scrollTo({ top: targetTop, behavior: 'auto' });
+          document.documentElement.classList.add('kifu-scroll-locked');
+          document.body.classList.add('kifu-scroll-locked');
+        } else {
+          window.scrollTo({ top: targetTop, behavior });
+        }
+      };
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(doScroll);
+      });
+    }
+
     function startNewGame() {
       if (isPuzzleMode) {
         loadPuzzleByIndex(curPuzzleIdx);
         soundPut();
+        scrollBoardIntoView('smooth');
         return;
       }
       const notesEl = document.getElementById('metaNotes');
@@ -3882,6 +3925,7 @@
       initGameEngine(BOARD_SIZE);
       soundPut();
       showToast(kt("newGameReadyToast"));
+      scrollBoardIntoView('smooth');
     }
 
     function rebuildBoardToMove(targetMove, triggerCaptureFx = false) {
