@@ -1716,6 +1716,109 @@
       flex-shrink: 0;
     }
 
+    /* ================= PlayGo-Style Horizontal SGF Variation Tree ================= */
+    .game-tree-card {
+      background: #F8FAFC;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+
+    .game-tree-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .game-tree-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tree-branch-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #FEF3C7;
+      color: #B45309;
+    }
+
+    .tree-branch-badge.is-side {
+      background: #DBEAFE;
+      color: #1D4ED8;
+    }
+
+    .game-tree-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .tree-act-btn {
+      border: 1px solid var(--border-soft);
+      background: #FFFFFF;
+      color: var(--text-main);
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .tree-act-btn:hover:not(:disabled) {
+      border-color: var(--accent-amber);
+      background: #FFFBEB;
+      color: #B45309;
+    }
+
+    .tree-act-btn.danger:hover:not(:disabled) {
+      border-color: #FCA5A5;
+      background: #FEF2F2;
+      color: #B91C1C;
+    }
+
+    .tree-act-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .game-tree-scroll {
+      width: 100%;
+      max-height: 185px;
+      min-height: 66px;
+      overflow: auto;
+      background: #EEF2F6;
+      border: 1px solid #CBD5E1;
+      border-radius: 11px;
+      padding: 6px 8px;
+      scrollbar-width: thin;
+    }
+
+    .game-tree-svg {
+      display: block;
+      user-select: none;
+    }
+
+    .tree-node-g {
+      cursor: pointer;
+    }
+
+    .tree-node-g:hover circle.tree-stone {
+      filter: brightness(1.08);
+    }
+
     /* Scoreboard */
     .score-box {
       display: grid;
@@ -3173,8 +3276,26 @@
             </div>
           </div>
 
-          <!-- Right Column: Clean Game Details, SGF Record & Send to Coach -->
+          <!-- Right Column: PlayGo Variation Tree + Game Details, SGF Record & Send to Coach -->
           <div class="kifu-panel" id="kifuRightPanel">
+            <!-- PlayGo-Style Interactive Game Tree (Variations) -->
+            <div class="game-tree-card" id="kifuTreeCard">
+              <div class="game-tree-head">
+                <span class="game-tree-title">
+                  <span id="kifuTreeTitle">🌿 Move Tree</span>
+                  <span id="kifuTreeBadge" class="tree-branch-badge">Main</span>
+                </span>
+                <div class="game-tree-actions">
+                  <button type="button" class="tree-act-btn" id="kifuTreeMainBtn" onclick="returnToMainLine()" disabled>↩️ Main</button>
+                  <button type="button" class="tree-act-btn" id="kifuTreePromoteBtn" onclick="promoteCurrentBranchToMain()" disabled>⭐ Set Main</button>
+                  <button type="button" class="tree-act-btn danger" id="kifuTreeDelBtn" onclick="deleteCurrentBranch()" disabled>🗑️ Delete</button>
+                </div>
+              </div>
+              <div class="game-tree-scroll" id="kifuTreeScroll">
+                <svg id="kifuTreeSvg" class="game-tree-svg" width="240" height="54"></svg>
+              </div>
+            </div>
+
             <h3 style="font-size: 1.25rem; margin-bottom: 14px;" data-i18n="kifu_right_title">📝 Game Details & SGF Record</h3>
 
             <div class="meta-grid-2">
@@ -3303,6 +3424,24 @@
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px;">
               <button type="button" class="btn-action" id="aiUndoBtn" onclick="undoMove()">↩️ Undo Move</button>
               <button type="button" class="btn-action" id="aiPassBtn" onclick="passTurn(false)">⏭️ Pass Turn</button>
+            </div>
+
+            <!-- PlayGo-Style Interactive Game Tree in AI Review Studio -->
+            <div class="game-tree-card" id="aiTreeCard" style="margin-top: 12px; margin-bottom: 0;">
+              <div class="game-tree-head">
+                <span class="game-tree-title">
+                  <span id="aiTreeTitle">🌿 Move Tree</span>
+                  <span id="aiTreeBadge" class="tree-branch-badge">Main</span>
+                </span>
+                <div class="game-tree-actions">
+                  <button type="button" class="tree-act-btn" id="aiTreeMainBtn" onclick="returnToMainLine()" disabled>↩️ Main</button>
+                  <button type="button" class="tree-act-btn" id="aiTreePromoteBtn" onclick="promoteCurrentBranchToMain()" disabled>⭐ Set Main</button>
+                  <button type="button" class="tree-act-btn danger" id="aiTreeDelBtn" onclick="deleteCurrentBranch()" disabled>🗑️ Delete</button>
+                </div>
+              </div>
+              <div class="game-tree-scroll" id="aiTreeScroll">
+                <svg id="aiTreeSvg" class="game-tree-svg" width="240" height="54"></svg>
+              </div>
             </div>
           </div>
 
@@ -4146,6 +4285,11 @@
     let aiReviewPB = "";
     let aiReviewPW = "";
 
+    // PlayGo-Style Multi-Branch SGF Game Tree State
+    let nextTreeNodeId = 1;
+    let gameTreeRoot = null;
+    let currentTreeNode = null;
+
     // Cute Capture Pop & Sparkle Animation Engine + Punigo Squishy Drop & Illegal Flash
     let captureAnims = [];
     let captureAnimRafId = null;
@@ -4581,7 +4725,18 @@
         openInAiStudioBtn: "🔬 Open SGF in AI Review Studio →",
         aiImportEmptyToast: "No game moves found on the Play board yet — paste SGF code or place stones directly!",
         aiClearedToast: "🧹 Review board cleared!",
-        aiSentToStudioToast: "🔬 Loaded your game into AI Review Studio!"
+        aiSentToStudioToast: "🔬 Loaded your game into AI Review Studio!",
+        treeTitle: "🌿 Move Tree",
+        treeBadgeMain: "Main Line",
+        treeBadgeMainVars: "Main · {n} var",
+        treeBadgeSide: "Branch · {n} var",
+        treeMainBtn: "↩️ Main",
+        treePromoteBtn: "⭐ Set Main",
+        treeDelBtn: "🗑️ Delete",
+        treeNewBranchToast: "🌿 New branch created — main game line preserved!",
+        treeBackMainToast: "↩️ Switched back to the Main Line!",
+        treePromotedToast: "⭐ Promoted current branch to Main Line!",
+        treeDeletedToast: "🗑️ Deleted branch!"
       },
       zh: {
         sndOn: "🔊 音效",
@@ -4758,7 +4913,18 @@
         openInAiStudioBtn: "🔬 一键带入 AI 复盘分析台 →",
         aiImportEmptyToast: "对弈页暂时还没有棋谱，可直接粘贴 SGF 代码或在棋盘落子分析！",
         aiClearedToast: "🧹 已清空复盘棋盘！",
-        aiSentToStudioToast: "🔬 已将当前对局载入 AI 复盘分析台！"
+        aiSentToStudioToast: "🔬 已将当前对局载入 AI 复盘分析台！",
+        treeTitle: "🌿 棋谱分支树",
+        treeBadgeMain: "主线",
+        treeBadgeMainVars: "主线 · {n} 分支",
+        treeBadgeSide: "变化分支 · 共 {n} 支",
+        treeMainBtn: "↩️ 回主线",
+        treePromoteBtn: "⭐ 设为主线",
+        treeDelBtn: "🗑️ 删除分支",
+        treeNewBranchToast: "🌿 已创建新变化分支，主线棋谱已完整保留！",
+        treeBackMainToast: "↩️ 已切换回主线棋谱！",
+        treePromotedToast: "⭐ 已将当前变化分支设为主线！",
+        treeDeletedToast: "🗑️ 已删除该变化分支！"
       }
     };
 
@@ -5289,6 +5455,7 @@
       updateZoomBtnUI();
       updateSetupDrawerUI();
       updateAiStudioLabels();
+      renderGameTree();
       updateAutoPlayBtnUI();
       updateMarkBtnUI();
       updateNavTooltips();
@@ -5384,6 +5551,448 @@
       if (soundOn) soundPut();
     }
 
+    // =====================================================
+    // PlayGo-Style Multi-Branch SGF Game Tree Engine
+    // =====================================================
+    function createTreeNode(x, y, c, parent = null) {
+      return {
+        id: nextTreeNodeId++,
+        x,
+        y,
+        c,
+        parent,
+        children: [],
+        activeChildIdx: 0
+      };
+    }
+
+    function cloneGameTree(node, parentClone = null, targetId = null, foundRef = { node: null }) {
+      if (!node) return null;
+      const copy = {
+        id: nextTreeNodeId++,
+        x: node.x,
+        y: node.y,
+        c: node.c,
+        parent: parentClone,
+        children: [],
+        activeChildIdx: node.activeChildIdx || 0
+      };
+      if (targetId !== null && node.id === targetId) {
+        foundRef.node = copy;
+      }
+      for (let i = 0; i < node.children.length; i++) {
+        copy.children.push(cloneGameTree(node.children[i], copy, targetId, foundRef));
+      }
+      return copy;
+    }
+
+    function resetGameTree() {
+      gameTreeRoot = createTreeNode(-1, -1, 0, null);
+      currentTreeNode = gameTreeRoot;
+      moves = [];
+      curMove = 0;
+    }
+
+    function buildTreeFromLinearMoves(moveList) {
+      const root = createTreeNode(-1, -1, 0, null);
+      let cursor = root;
+      for (let i = 0; i < moveList.length; i++) {
+        const m = moveList[i];
+        const child = createTreeNode(m.x, m.y, m.c, cursor);
+        cursor.children.push(child);
+        cursor.activeChildIdx = 0;
+        cursor = child;
+      }
+      return { root, leaf: cursor };
+    }
+
+    function findTreeNodeById(node, id) {
+      if (!node) return null;
+      if (node.id === id) return node;
+      for (let i = 0; i < node.children.length; i++) {
+        const res = findTreeNodeById(node.children[i], id);
+        if (res) return res;
+      }
+      return null;
+    }
+
+    function getActivePathNodes() {
+      if (!gameTreeRoot) resetGameTree();
+      if (!currentTreeNode) currentTreeNode = gameTreeRoot;
+
+      const up = [];
+      let n = currentTreeNode;
+      while (n) {
+        up.push(n);
+        n = n.parent;
+      }
+      up.reverse();
+
+      // Sync ancestor activeChildIdx along the active path
+      for (let i = 0; i < up.length - 1; i++) {
+        const idx = up[i].children.indexOf(up[i + 1]);
+        if (idx >= 0) up[i].activeChildIdx = idx;
+      }
+
+      const curDepth = up.length - 1;
+      const path = up.slice();
+      let tail = currentTreeNode;
+      while (tail && tail.children.length > 0) {
+        const nextIdx = Math.max(0, Math.min(tail.activeChildIdx || 0, tail.children.length - 1));
+        tail.activeChildIdx = nextIdx;
+        tail = tail.children[nextIdx];
+        path.push(tail);
+      }
+      return { path, curDepth };
+    }
+
+    function syncMovesArrayFromTree() {
+      if (isPuzzleMode) return;
+      const { path, curDepth } = getActivePathNodes();
+      moves = path.slice(1).map(node => ({ x: node.x, y: node.y, c: node.c }));
+      curMove = curDepth;
+    }
+
+    function isNodeOnMainLine(node) {
+      let cur = node;
+      while (cur && cur.parent) {
+        if (cur.parent.children[0] !== cur) return false;
+        cur = cur.parent;
+      }
+      return true;
+    }
+
+    function countTreeVariations(node) {
+      if (!node) return 0;
+      let extra = Math.max(0, node.children.length - 1);
+      for (let i = 0; i < node.children.length; i++) {
+        extra += countTreeVariations(node.children[i]);
+      }
+      return extra;
+    }
+
+    function jumpToTreeNode(nodeId) {
+      if (isAIThinking || isPuzzleMode) return;
+      if (isAnimating) stopAutoPlay();
+      hidePassNotice();
+      const target = findTreeNodeById(gameTreeRoot, nodeId);
+      if (!target) return;
+      currentTreeNode = target;
+      syncMovesArrayFromTree();
+      rebuildBoardToMove(curMove);
+      exportSgfToBox();
+    }
+
+    function returnToMainLine() {
+      if (isAIThinking || isPuzzleMode || !gameTreeRoot) return;
+      if (isAnimating) stopAutoPlay();
+      hidePassNotice();
+      const targetDepth = curMove;
+      let cursor = gameTreeRoot;
+      let depth = 0;
+      while (cursor.children.length > 0) {
+        cursor.activeChildIdx = 0;
+        if (depth < targetDepth) {
+          cursor = cursor.children[0];
+          depth++;
+        } else {
+          break;
+        }
+      }
+      // Also clear activeChildIdx along the remaining main line
+      let tail = cursor;
+      while (tail.children.length > 0) {
+        tail.activeChildIdx = 0;
+        tail = tail.children[0];
+      }
+      currentTreeNode = cursor;
+      syncMovesArrayFromTree();
+      rebuildBoardToMove(curMove);
+      exportSgfToBox();
+      showToast(kt("treeBackMainToast"));
+    }
+
+    function promoteCurrentBranchToMain() {
+      if (isAIThinking || isPuzzleMode || !currentTreeNode || isNodeOnMainLine(currentTreeNode)) return;
+      let cur = currentTreeNode;
+      while (cur && cur.parent) {
+        const p = cur.parent;
+        const idx = p.children.indexOf(cur);
+        if (idx > 0) {
+          p.children.splice(idx, 1);
+          p.children.unshift(cur);
+        }
+        p.activeChildIdx = 0;
+        cur = p;
+      }
+      syncMovesArrayFromTree();
+      renderGameTree();
+      updateAiVarBannerUI();
+      exportSgfToBox();
+      showToast(kt("treePromotedToast"));
+    }
+
+    function deleteCurrentBranch() {
+      if (isAIThinking || isPuzzleMode || !currentTreeNode || currentTreeNode === gameTreeRoot) return;
+      if (isAnimating) stopAutoPlay();
+      hidePassNotice();
+
+      let target = currentTreeNode;
+      if (!isNodeOnMainLine(target)) {
+        // Walk up to the fork point where this side branch begins
+        while (target.parent && target.parent.children[0] === target) {
+          target = target.parent;
+        }
+      }
+      const parent = target.parent;
+      if (!parent) return;
+      const idx = parent.children.indexOf(target);
+      if (idx >= 0) parent.children.splice(idx, 1);
+      parent.activeChildIdx = 0;
+      currentTreeNode = parent;
+
+      syncMovesArrayFromTree();
+      rebuildBoardToMove(curMove);
+      exportSgfToBox();
+      showToast(kt("treeDeletedToast"));
+    }
+
+    function updateTreeHeaderUI() {
+      const onMain = !currentTreeNode || isNodeOnMainLine(currentTreeNode);
+      const varCount = gameTreeRoot ? countTreeVariations(gameTreeRoot) : 0;
+      const atRoot = !currentTreeNode || currentTreeNode === gameTreeRoot;
+
+      const badgeText = onMain
+        ? (varCount > 0 ? kt("treeBadgeMainVars").replace("{n}", varCount) : kt("treeBadgeMain"))
+        : kt("treeBadgeSide").replace("{n}", varCount + 1);
+
+      const pairs = [
+        { prefix: 'kifu', cardId: 'kifuTreeCard' },
+        { prefix: 'ai', cardId: 'aiTreeCard' }
+      ];
+      pairs.forEach(({ prefix, cardId }) => {
+        const card = document.getElementById(cardId);
+        if (card && prefix === 'kifu') {
+          card.style.display = isPuzzleMode ? 'none' : '';
+        }
+        const titleEl = document.getElementById(`${prefix}TreeTitle`);
+        if (titleEl) titleEl.innerText = kt("treeTitle");
+        const badgeEl = document.getElementById(`${prefix}TreeBadge`);
+        if (badgeEl) {
+          badgeEl.innerText = badgeText;
+          badgeEl.classList.toggle('is-side', !onMain);
+        }
+        const mainBtn = document.getElementById(`${prefix}TreeMainBtn`);
+        if (mainBtn) {
+          mainBtn.innerText = kt("treeMainBtn");
+          mainBtn.disabled = onMain;
+        }
+        const promoBtn = document.getElementById(`${prefix}TreePromoteBtn`);
+        if (promoBtn) {
+          promoBtn.innerText = kt("treePromoteBtn");
+          promoBtn.disabled = onMain;
+        }
+        const delBtn = document.getElementById(`${prefix}TreeDelBtn`);
+        if (delBtn) {
+          delBtn.innerText = kt("treeDelBtn");
+          delBtn.disabled = atRoot;
+        }
+      });
+    }
+
+    function layoutGameTree(root) {
+      const placed = [];
+      const rowMaxCol = [];
+
+      function placeSubtree(node, depth, preferredRow) {
+        let row = preferredRow;
+        while ((rowMaxCol[row] !== undefined) && rowMaxCol[row] >= depth) {
+          row++;
+        }
+        rowMaxCol[row] = depth;
+        const item = { node, col: depth, row, parentItem: null };
+        placed.push(item);
+
+        for (let i = 0; i < node.children.length; i++) {
+          const childPrefRow = (i === 0) ? row : (row + 1);
+          const childItem = placeSubtree(node.children[i], depth + 1, childPrefRow);
+          childItem.parentItem = item;
+          // Ensure vertical drop column at `depth` in intermediate rows won't collide with future nodes
+          for (let r = row + 1; r < childItem.row; r++) {
+            if (rowMaxCol[r] === undefined || rowMaxCol[r] < depth) {
+              rowMaxCol[r] = depth;
+            }
+          }
+        }
+        return item;
+      }
+
+      if (root) placeSubtree(root, 0, 0);
+      return placed;
+    }
+
+    function renderGameTree() {
+      updateTreeHeaderUI();
+      if (isPuzzleMode || !gameTreeRoot) return;
+
+      const svgId = activeBoardWorkspace === 'ai' ? 'aiTreeSvg' : 'kifuTreeSvg';
+      const scrollId = activeBoardWorkspace === 'ai' ? 'aiTreeScroll' : 'kifuTreeScroll';
+      const svg = document.getElementById(svgId);
+      const scrollEl = document.getElementById(scrollId);
+      if (!svg) return;
+
+      const placed = layoutGameTree(gameTreeRoot);
+      const activeIds = new Set();
+      let cur = currentTreeNode;
+      while (cur) {
+        activeIds.add(cur.id);
+        cur = cur.parent;
+      }
+
+      const DX = 30;
+      const DY = 28;
+      const PAD_X = 18;
+      const PAD_Y = 20;
+      const R = 10.5;
+
+      let maxCol = 0, maxRow = 0;
+      placed.forEach(p => {
+        if (p.col > maxCol) maxCol = p.col;
+        if (p.row > maxRow) maxRow = p.row;
+      });
+
+      const width = Math.max(240, PAD_X * 2 + maxCol * DX + 16);
+      const height = Math.max(52, PAD_Y * 2 + maxRow * DY + 10);
+      svg.setAttribute('width', String(width));
+      svg.setAttribute('height', String(height));
+      svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+
+      const toX = (c) => PAD_X + c * DX;
+      const toY = (r) => PAD_Y + r * DY;
+
+      let edgesInactive = "";
+      let edgesActive = "";
+      let nodesHtml = "";
+      let activePos = null;
+
+      // 1. Draw PlayGo-style edges (horizontal on same row, vertical + 45° elbow when branching down)
+      placed.forEach(item => {
+        if (!item.parentItem) return;
+        const p = item.parentItem;
+        const x1 = toX(p.col), y1 = toY(p.row);
+        const x2 = toX(item.col), y2 = toY(item.row);
+        const isActiveEdge = activeIds.has(item.node.id) && activeIds.has(p.node.id);
+        const stroke = isActiveEdge ? "#D97706" : "#94A3B8";
+        const sw = isActiveEdge ? "2.4" : "1.6";
+
+        let d = "";
+        if (item.row === p.row) {
+          d = `M ${x1} ${y1} L ${x2} ${y2}`;
+        } else if (item.row === p.row + 1) {
+          d = `M ${x1} ${y1} L ${x2} ${y2}`;
+        } else {
+          // Drop vertically along parent column, then 45° diagonal into child row (matches PlayGo!)
+          const elbowY = y2 - DY;
+          d = `M ${x1} ${y1} L ${x1} ${elbowY} L ${x2} ${y2}`;
+        }
+        const pathTag = `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`;
+        if (isActiveEdge) edgesActive += pathTag;
+        else edgesInactive += pathTag;
+      });
+
+      // 2. Draw stone nodes
+      placed.forEach(item => {
+        const n = item.node;
+        const cx = toX(item.col);
+        const cy = toY(item.row);
+        const isCur = (currentTreeNode && n.id === currentTreeNode.id);
+        if (isCur) activePos = { x: cx, y: cy };
+
+        const coordTip = item.col === 0
+          ? (currentLang === 'zh' ? '开局 (第 0 手)' : 'Start (Move 0)')
+          : `#${item.col} ${n.c === 1 ? '⚫' : '⚪'} ${coordToLabel(n.x, n.y)}`;
+
+        let halo = "";
+        if (isCur) {
+          halo = `<circle cx="${cx}" cy="${cy}" r="${R + 3.4}" fill="rgba(245, 158, 11, 0.25)" stroke="#F59E0B" stroke-width="2.2"/>`;
+        }
+
+        if (item.col === 0) {
+          nodesHtml += `
+            <g class="tree-node-g" onclick="jumpToTreeNode(${n.id})">
+              <title>${coordTip}</title>
+              ${halo}
+              <circle class="tree-stone" cx="${cx}" cy="${cy}" r="${R - 2}" fill="#E2E8F0" stroke="#64748B" stroke-width="1.5"/>
+              <text x="${cx}" y="${cy + 3.2}" text-anchor="middle" font-size="9" font-weight="800" fill="#334155">0</text>
+            </g>`;
+        } else {
+          const isBlack = (n.c === 1);
+          const isPass = (n.x < 0 || n.y < 0);
+          const fill = isBlack ? "#1E293B" : "#FFFFFF";
+          const stroke = isCur ? "#F59E0B" : (isBlack ? "#0F172A" : "#64748B");
+          const txtCol = isBlack ? "#FFFFFF" : "#0F172A";
+          const label = isPass ? "P" : String(item.col);
+          const fontSize = label.length >= 3 ? "8" : "9.5";
+          const dashAttr = isPass ? ' stroke-dasharray="2.5 1.5"' : "";
+
+          nodesHtml += `
+            <g class="tree-node-g" onclick="jumpToTreeNode(${n.id})">
+              <title>${coordTip}</title>
+              ${halo}
+              <circle class="tree-stone" cx="${cx}" cy="${cy}" r="${R}" fill="${fill}" stroke="${stroke}" stroke-width="${isCur ? 2 : 1.4}"${dashAttr}/>
+              <text x="${cx}" y="${cy + 3.3}" text-anchor="middle" font-size="${fontSize}" font-weight="800" fill="${txtCol}">${label}</text>
+            </g>`;
+        }
+      });
+
+      svg.innerHTML = edgesInactive + edgesActive + nodesHtml;
+
+      // Auto-scroll smoothly so current node stays visible
+      if (scrollEl && activePos) {
+        const targetLeft = Math.max(0, activePos.x - scrollEl.clientWidth * 0.65);
+        const targetTop = Math.max(0, activePos.y - scrollEl.clientHeight * 0.5);
+        if (Math.abs(scrollEl.scrollLeft - targetLeft) > scrollEl.clientWidth * 0.25) {
+          scrollEl.scrollLeft = targetLeft;
+        }
+        if (Math.abs(scrollEl.scrollTop - targetTop) > scrollEl.clientHeight * 0.3) {
+          scrollEl.scrollTop = targetTop;
+        }
+      }
+    }
+
+    function drawVariationMarkersOnBoard() {
+      if (isPuzzleMode || !currentTreeNode || currentTreeNode.children.length <= 1) return;
+      // Avoid cluttering AI candidate bubbles when AI candidates are shown on #view-ai
+      if (aiAnalysisOn && aiShowCandidates && aiLiveCands.length > 0) return;
+
+      const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      const r = GRID_SIZE * 0.27;
+      currentTreeNode.children.forEach((child, idx) => {
+        if (child.x < 0 || child.y < 0 || child.x >= BOARD_SIZE || child.y >= BOARD_SIZE) return;
+        if (board[child.y][child.x] !== 0) return;
+        const cx = MARGIN + child.x * GRID_SIZE;
+        const cy = MARGIN + child.y * GRID_SIZE;
+        const isMainChild = (idx === 0);
+        const isActiveChild = (idx === (currentTreeNode.activeChildIdx || 0));
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+        ctx.fillStyle = isMainChild ? "rgba(217, 119, 6, 0.90)" : "rgba(37, 99, 235, 0.88)";
+        ctx.fill();
+        ctx.strokeStyle = isActiveChild ? "#FFFFFF" : "rgba(255, 255, 255, 0.78)";
+        ctx.lineWidth = Math.max(1.6, GRID_SIZE * 0.045);
+        ctx.stroke();
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = `800 ${Math.max(10, Math.round(GRID_SIZE * 0.28))}px sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(letters[idx] || String(idx + 1), cx, cy + 0.5);
+        ctx.restore();
+      });
+    }
+
     function initGameEngine(size, setupB = [], setupW = []) {
       gameSessionId++;
       clearPuzzleTimers();
@@ -5406,8 +6015,7 @@
       MARGIN = GRID_SIZE;
       sgfSetupB = Array.isArray(setupB) ? setupB.map(p => [p[0], p[1]]) : [];
       sgfSetupW = Array.isArray(setupW) ? setupW.map(p => [p[0], p[1]]) : [];
-      moves = [];
-      curMove = 0;
+      resetGameTree();
       isAIThinking = false;
       hoverCoord = null;
       resetAiStudioOnNewGame();
@@ -5468,7 +6076,15 @@
     function rebuildBoardToMove(targetMove, triggerCaptureFx = false) {
       if (!triggerCaptureFx) clearCaptureEffects();
 
-      curMove = Math.max(0, Math.min(targetMove, moves.length));
+      if (!isPuzzleMode && gameTreeRoot) {
+        const { path } = getActivePathNodes();
+        const clamped = Math.max(0, Math.min(targetMove, path.length - 1));
+        currentTreeNode = path[clamped];
+        syncMovesArrayFromTree();
+      } else {
+        curMove = Math.max(0, Math.min(targetMove, moves.length));
+      }
+
       board = Array.from({length: BOARD_SIZE}, () => Array(BOARD_SIZE).fill(0));
       moveNumsGrid = Array.from({length: BOARD_SIZE}, () => Array(BOARD_SIZE).fill(0));
       capB = 0; capW = 0;
@@ -5510,6 +6126,8 @@
       aiHoverCand = null;
       updateUI();
       drawBoard();
+      renderGameTree();
+      updateAiVarBannerUI();
       if (estActive) runEstimateAnalysis();
       onBoardPositionChangedForAi();
     }
@@ -5643,30 +6261,46 @@
     function commitMove(x, y, color) {
       if (x >= 0 && !isLegalMove(x, y, color)) return false;
 
-      if (curMove < moves.length) {
-        if (aiAnalysisOn && !isPuzzleMode && !aiMainLineBackup) {
-          aiMainLineBackup = {
-            moves: moves.map(m => ({ x: m.x, y: m.y, c: m.c })),
-            curMove: curMove,
-            reviewData: aiReviewData.slice()
-          };
-          showToast(kt("aiVarEnteredToast"));
-        }
-        moves = moves.slice(0, curMove);
-      }
-
       let prevCaps = capB + capW;
-      moves.push({ x, y, c: color });
       hoverCoord = null;
-      if (aiMainLineBackup) updateAiVarBannerUI();
 
-      if (x >= 0) {
-        hidePassNotice();
-        const passActionBtn = document.getElementById('passActionBtn');
-        if (passActionBtn) passActionBtn.classList.remove('pass-highlight');
+      if (isPuzzleMode) {
+        if (curMove < moves.length) moves = moves.slice(0, curMove);
+        moves.push({ x, y, c: color });
+        if (x >= 0) {
+          hidePassNotice();
+          const passActionBtn = document.getElementById('passActionBtn');
+          if (passActionBtn) passActionBtn.classList.remove('pass-highlight');
+        }
+        rebuildBoardToMove(moves.length, true);
+      } else {
+        if (!gameTreeRoot || !currentTreeNode) resetGameTree();
+        // Check if this exact move already exists as a branch from currentTreeNode
+        const existingIdx = currentTreeNode.children.findIndex(ch => ch.x === x && ch.y === y && ch.c === color);
+        if (existingIdx >= 0) {
+          currentTreeNode.activeChildIdx = existingIdx;
+          currentTreeNode = currentTreeNode.children[existingIdx];
+        } else {
+          const hadSibling = currentTreeNode.children.length > 0;
+          const newNode = createTreeNode(x, y, color, currentTreeNode);
+          currentTreeNode.children.push(newNode);
+          currentTreeNode.activeChildIdx = currentTreeNode.children.length - 1;
+          currentTreeNode = newNode;
+          if (hadSibling) {
+            showToast(kt("treeNewBranchToast"));
+          }
+        }
+        syncMovesArrayFromTree();
+
+        if (x >= 0) {
+          hidePassNotice();
+          const passActionBtn = document.getElementById('passActionBtn');
+          if (passActionBtn) passActionBtn.classList.remove('pass-highlight');
+        }
+
+        rebuildBoardToMove(curMove, true);
       }
 
-      rebuildBoardToMove(moves.length, true);
       if (x >= 0) {
         triggerStoneDropAnim(x, y);
         soundPut();
@@ -5813,6 +6447,8 @@
           }
         }
       }
+
+      drawVariationMarkersOnBoard();
 
       if (aiAnalysisOn && !isPuzzleMode) {
         drawAiAnalysisOverlays();
@@ -6355,12 +6991,40 @@
       const wasAIThinking = isAIThinking;
       gameSessionId++;
       isAIThinking = false;
-      const steps = (!wasAIThinking && vsAI && curMove >= 2 && nextTurnColor() !== aiColor) ? 2 : 1;
-      moves = moves.slice(0, Math.max(0, curMove - steps));
-      rebuildBoardToMove(moves.length);
-      exportSgfToBox();
-      if (vsAI && !isPuzzleMode && nextTurnColor() === aiColor) {
-        triggerAI();
+
+      if (vsAI) {
+        const steps = (!wasAIThinking && curMove >= 2 && nextTurnColor() !== aiColor) ? 2 : 1;
+        for (let s = 0; s < steps; s++) {
+          if (currentTreeNode && currentTreeNode.parent) {
+            const p = currentTreeNode.parent;
+            const idx = p.children.indexOf(currentTreeNode);
+            if (idx >= 0) p.children.splice(idx, 1);
+            p.activeChildIdx = 0;
+            currentTreeNode = p;
+          }
+        }
+        syncMovesArrayFromTree();
+        rebuildBoardToMove(curMove);
+        exportSgfToBox();
+        if (vsAI && !isPuzzleMode && nextTurnColor() === aiColor) {
+          triggerAI();
+        }
+      } else {
+        if (currentTreeNode && currentTreeNode.parent) {
+          if (currentTreeNode.children.length === 0) {
+            const p = currentTreeNode.parent;
+            const idx = p.children.indexOf(currentTreeNode);
+            if (idx >= 0) p.children.splice(idx, 1);
+            p.activeChildIdx = Math.max(0, Math.min(p.activeChildIdx || 0, p.children.length - 1));
+            currentTreeNode = p;
+          } else {
+            // Preserve downstream branches: step back 1 move safely
+            currentTreeNode = currentTreeNode.parent;
+          }
+          syncMovesArrayFromTree();
+        }
+        rebuildBoardToMove(curMove);
+        exportSgfToBox();
       }
     }
 
@@ -7995,7 +8659,8 @@
     function updateAiVarBannerUI() {
       const banner = document.getElementById('aiVarBanner');
       if (!banner) return;
-      if (aiMainLineBackup) {
+      const inSideBranch = Boolean(!isPuzzleMode && currentTreeNode && !isNodeOnMainLine(currentTreeNode));
+      if (inSideBranch) {
         banner.hidden = false;
         const txt = document.getElementById('aiVarBannerText');
         if (txt) txt.innerText = kt("aiVarText").replace("{n}", curMove);
@@ -8007,18 +8672,7 @@
     }
 
     function exitVariationMode() {
-      if (!aiMainLineBackup) return;
-      const saved = aiMainLineBackup;
-      aiMainLineBackup = null;
-      moves = saved.moves.map(m => ({ x: m.x, y: m.y, c: m.c }));
-      aiReviewData = saved.reviewData.slice();
-      updateAiVarBannerUI();
-      rebuildBoardToMove(saved.curMove);
-      exportSgfToBox();
-      renderAiReviewStats();
-      renderAiWinrateGraph();
-      renderAiMistakesList();
-      showToast(kt("aiVarRestoredToast"));
+      returnToMainLine();
     }
 
     function updateAiFullReviewBtnUI(cur = 0, tot = 0) {
@@ -8079,6 +8733,7 @@
       updateAiBoardPillsUI();
       updateAiVarBannerUI();
       updateAiFullReviewBtnUI();
+      updateTreeHeaderUI();
 
       if (aiLiveEval) {
         renderAiHeroEval();
@@ -8103,11 +8758,16 @@
     }
 
     function captureWorkspaceSnapshot(mode) {
+      const curId = currentTreeNode ? currentTreeNode.id : null;
+      const foundRef = { node: null };
+      const treeClone = gameTreeRoot ? cloneGameTree(gameTreeRoot, null, curId, foundRef) : null;
       return {
         boardSize: BOARD_SIZE,
         komi: GAME_KOMI,
         moves: moves.map(m => ({ x: m.x, y: m.y, c: m.c })),
         curMove,
+        treeRoot: treeClone,
+        curNodeId: foundRef.node ? foundRef.node.id : (treeClone ? treeClone.id : null),
         setupB: sgfSetupB.map(p => [p[0], p[1]]),
         setupW: sgfSetupW.map(p => [p[0], p[1]]),
         vsAI,
@@ -8118,14 +8778,7 @@
         curPuzzleIdx,
         aiReviewPB,
         aiReviewPW,
-        aiReviewData: mode === 'ai' ? aiReviewData.slice() : [],
-        aiMainLineBackup: (mode === 'ai' && aiMainLineBackup)
-          ? {
-              moves: aiMainLineBackup.moves.map(m => ({ x: m.x, y: m.y, c: m.c })),
-              curMove: aiMainLineBackup.curMove,
-              reviewData: aiMainLineBackup.reviewData.slice()
-            }
-          : null
+        aiReviewData: mode === 'ai' ? aiReviewData.slice() : []
       };
     }
 
@@ -8148,8 +8801,19 @@
       MARGIN = GRID_SIZE;
       sgfSetupB = (snap.setupB || []).map(p => [p[0], p[1]]);
       sgfSetupW = (snap.setupW || []).map(p => [p[0], p[1]]);
-      moves = (snap.moves || []).map(m => ({ x: m.x, y: m.y, c: m.c }));
-      curMove = Math.max(0, Math.min(snap.curMove || 0, moves.length));
+
+      if (snap.treeRoot) {
+        const foundRef = { node: null };
+        gameTreeRoot = cloneGameTree(snap.treeRoot, null, snap.curNodeId, foundRef);
+        currentTreeNode = foundRef.node || gameTreeRoot;
+        syncMovesArrayFromTree();
+      } else {
+        const built = buildTreeFromLinearMoves(snap.moves || []);
+        gameTreeRoot = built.root;
+        currentTreeNode = built.leaf;
+        syncMovesArrayFromTree();
+        curMove = Math.max(0, Math.min(snap.curMove || 0, moves.length));
+      }
 
       if (mode === 'kifu') {
         vsAI = Boolean(snap.vsAI);
@@ -8158,6 +8822,10 @@
         aiColor = snap.aiColor || 2;
         isPuzzleMode = Boolean(snap.isPuzzleMode);
         curPuzzleIdx = snap.curPuzzleIdx || 0;
+        if (isPuzzleMode) {
+          moves = (snap.moves || []).map(m => ({ x: m.x, y: m.y, c: m.c }));
+          curMove = Math.max(0, Math.min(snap.curMove || 0, moves.length));
+        }
         const szSel = document.getElementById('boardSizeSelect');
         if (szSel) szSel.value = String(BOARD_SIZE);
         const opSel = document.getElementById('opponentSelect');
@@ -8171,13 +8839,6 @@
         aiReviewPB = snap.aiReviewPB || "";
         aiReviewPW = snap.aiReviewPW || "";
         aiReviewData = (snap.aiReviewData || []).slice();
-        aiMainLineBackup = snap.aiMainLineBackup
-          ? {
-              moves: snap.aiMainLineBackup.moves.map(m => ({ x: m.x, y: m.y, c: m.c })),
-              curMove: snap.aiMainLineBackup.curMove,
-              reviewData: snap.aiMainLineBackup.reviewData.slice()
-            }
-          : null;
       }
 
       rebuildBoardToMove(curMove);
@@ -8215,10 +8876,12 @@
             syncMetaNames();
           }
           updateAiStudioLabels();
+          renderGameTree();
           runLiveBoardAnalysis(true);
         } else {
           aiAnalysisOn = true;
           updateAiStudioLabels();
+          renderGameTree();
           if (!aiLiveEval) runLiveBoardAnalysis(true);
         }
       } else if (target === 'kifu') {
@@ -8237,6 +8900,7 @@
           if (savedPlayWorkspace) {
             restoreWorkspaceSnapshot(savedPlayWorkspace, 'kifu');
           }
+          renderGameTree();
           drawBoard();
         }
       }
@@ -8280,8 +8944,22 @@
       vsAI = false;
       isPuzzleMode = false;
       initGameEngine(parsed.size, parsed.setupB, parsed.setupW);
-      moves = parsed.moves;
-      rebuildBoardToMove(moves.length);
+      if (parsed.treeRoot) {
+        gameTreeRoot = parsed.treeRoot;
+        let leaf = gameTreeRoot;
+        while (leaf.children.length > 0) {
+          leaf.activeChildIdx = 0;
+          leaf = leaf.children[0];
+        }
+        currentTreeNode = leaf;
+        syncMovesArrayFromTree();
+      } else {
+        const built = buildTreeFromLinearMoves(parsed.moves);
+        gameTreeRoot = built.root;
+        currentTreeNode = built.leaf;
+        syncMovesArrayFromTree();
+      }
+      rebuildBoardToMove(curMove);
       syncMetaNames();
       updateAiStudioLabels();
       runLiveBoardAnalysis(true);
@@ -9242,6 +9920,31 @@
       return String(str || "").replace(/[\[\]\\]/g, " ").trim();
     }
 
+    function serializeSgfSubtree(node) {
+      let out = "";
+      let cur = node;
+      while (cur) {
+        if (cur.c === 1 || cur.c === 2) {
+          const tag = cur.c === 1 ? "B" : "W";
+          if (cur.x < 0 || cur.y < 0) {
+            out += `;${tag}[]`;
+          } else {
+            out += `;${tag}[${String.fromCharCode(97 + cur.x)}${String.fromCharCode(97 + cur.y)}]`;
+          }
+        }
+        if (cur.children.length === 0) break;
+        if (cur.children.length === 1) {
+          cur = cur.children[0];
+        } else {
+          for (let i = 0; i < cur.children.length; i++) {
+            out += `(${serializeSgfSubtree(cur.children[i])})`;
+          }
+          break;
+        }
+      }
+      return out;
+    }
+
     function exportSgfToBox() {
       const isAiWs = (activeBoardWorkspace === 'ai');
       const pb = isAiWs
@@ -9261,21 +9964,33 @@
         sgf += "AW" + setupW.map(([x, y]) => `[${String.fromCharCode(97 + x)}${String.fromCharCode(97 + y)}]`).join("");
       }
 
-      for (let i = 0; i < moves.length; i++) {
-        const m = moves[i];
-        const tag = m.c === 1 ? "B" : "W";
-        if (m.x < 0 || m.y < 0) {
-          sgf += `;${tag}[]`;
-        } else {
-          const cx = String.fromCharCode(97 + m.x);
-          const cy = String.fromCharCode(97 + m.y);
-          sgf += `;${tag}[${cx}${cy}]`;
+      if (!isPuzzleMode && gameTreeRoot) {
+        if (gameTreeRoot.children.length === 1) {
+          sgf += serializeSgfSubtree(gameTreeRoot.children[0]);
+        } else if (gameTreeRoot.children.length > 1) {
+          for (let i = 0; i < gameTreeRoot.children.length; i++) {
+            sgf += `(${serializeSgfSubtree(gameTreeRoot.children[i])})`;
+          }
+        }
+      } else {
+        for (let i = 0; i < moves.length; i++) {
+          const m = moves[i];
+          const tag = m.c === 1 ? "B" : "W";
+          if (m.x < 0 || m.y < 0) {
+            sgf += `;${tag}[]`;
+          } else {
+            const cx = String.fromCharCode(97 + m.x);
+            const cy = String.fromCharCode(97 + m.y);
+            sgf += `;${tag}[${cx}${cy}]`;
+          }
         }
       }
       sgf += ")";
+
+      const hasAnyMove = (!isPuzzleMode && gameTreeRoot) ? gameTreeRoot.children.length > 0 : moves.length > 0;
       const targetBox = document.getElementById(isAiWs ? 'aiSgfInput' : 'sgfInput');
       if (targetBox) {
-        if (isAiWs && moves.length === 0 && setupB.length === 0 && setupW.length === 0) {
+        if (isAiWs && !hasAnyMove && setupB.length === 0 && setupW.length === 0) {
           targetBox.value = "";
         } else {
           targetBox.value = sgf;
@@ -9289,9 +10004,9 @@
       let sz = BOARD_SIZE;
       const setupB = [];
       const setupW = [];
-      const list = [];
       let pb = "", pw = "";
       let komi = null;
+      const root = createTreeNode(-1, -1, 0, null);
 
       const expandSgfPoint = (val, targetArr) => {
         const s = val.trim().toLowerCase();
@@ -9309,42 +10024,25 @@
         }
       };
 
-      // Parse main-line tree only (ignores sibling variations and safely skips comments/escaped brackets)
+      // Parse full multi-branch SGF tree (preserving all nested variations & safely handling comments/escaped brackets)
       let i = str.indexOf('(');
-      if (i < 0) return { size: sz, moves: list, setupB, setupW, pb, pw, komi };
+      if (i < 0) return { size: sz, moves: [], setupB, setupW, pb, pw, komi, treeRoot: root };
+
       const stack = [];
+      let curNode = root;
 
       while (i < str.length) {
         const ch = str[i];
         if (ch === '(') {
-          if (stack.length > 0 && stack[stack.length - 1].hasChildBranch) {
-            // Skip sibling variation completely
-            let skipDepth = 1;
-            i++;
-            while (i < str.length && skipDepth > 0) {
-              if (str[i] === '[') {
-                i++;
-                while (i < str.length) {
-                  if (str[i] === '\\') { i += 2; continue; }
-                  if (str[i] === ']') { i++; break; }
-                  i++;
-                }
-                continue;
-              }
-              if (str[i] === '(') skipDepth++;
-              else if (str[i] === ')') skipDepth--;
-              i++;
-            }
-            continue;
-          }
-          if (stack.length > 0) stack[stack.length - 1].hasChildBranch = true;
-          stack.push({ hasChildBranch: false });
+          // Push current fork anchor so sibling '(' branches attach to the exact same parent node
+          stack.push(curNode);
           i++;
           continue;
         }
         if (ch === ')') {
-          stack.pop();
+          const popped = stack.pop();
           if (stack.length === 0) break;
+          curNode = popped || root;
           i++;
           continue;
         }
@@ -9382,20 +10080,26 @@
             pb = vals[0].trim();
           } else if (prop === 'PW' && !pw) {
             pw = vals[0].trim();
-          } else if (prop === 'AB') {
+          } else if (prop === 'AB' && curNode === root) {
             vals.forEach(v => expandSgfPoint(v, setupB));
-          } else if (prop === 'AW') {
+          } else if (prop === 'AW' && curNode === root) {
             vals.forEach(v => expandSgfPoint(v, setupW));
           } else if (prop === 'B' || prop === 'W') {
             const color = prop === 'B' ? 1 : 2;
             const coord = vals[0].trim().toLowerCase();
+            let mx = -1, my = -1;
             if (coord.length === 2 && coord !== 'tt') {
               const x = coord.charCodeAt(0) - 97;
               const y = coord.charCodeAt(1) - 97;
-              if (x >= 0 && x < sz && y >= 0 && y < sz) list.push({ x, y, c: color });
-              else list.push({ x: -1, y: -1, c: color });
+              if (x >= 0 && x < sz && y >= 0 && y < sz) { mx = x; my = y; }
+            }
+            const existing = curNode.children.find(c => c.x === mx && c.y === my && c.c === color);
+            if (existing) {
+              curNode = existing;
             } else {
-              list.push({ x: -1, y: -1, c: color });
+              const child = createTreeNode(mx, my, color, curNode);
+              curNode.children.push(child);
+              curNode = child;
             }
           }
           continue;
@@ -9403,7 +10107,15 @@
         i++;
       }
 
-      return { size: sz, moves: list, setupB, setupW, pb, pw, komi };
+      // Extract main line (first child chain) for backward compatibility
+      const mainLine = [];
+      let walker = root;
+      while (walker.children.length > 0) {
+        walker = walker.children[0];
+        mainLine.push({ x: walker.x, y: walker.y, c: walker.c });
+      }
+
+      return { size: sz, moves: mainLine, setupB, setupW, pb, pw, komi, treeRoot: root };
     }
 
     function handleSgfFileUpload(e) {
@@ -9432,6 +10144,7 @@
 
       if (parsed.pb) document.getElementById('metaPB').value = parsed.pb;
       if (parsed.pw) document.getElementById('metaPW').value = parsed.pw;
+      if (typeof parsed.komi === 'number') GAME_KOMI = parsed.komi;
 
       vsAI = false;
       isPuzzleMode = false;
@@ -9442,8 +10155,22 @@
       document.getElementById('boardSizeSelect').value = parsed.size;
 
       initGameEngine(parsed.size, parsed.setupB, parsed.setupW);
-      moves = parsed.moves;
-      rebuildBoardToMove(moves.length);
+      if (parsed.treeRoot) {
+        gameTreeRoot = parsed.treeRoot;
+        let leaf = gameTreeRoot;
+        while (leaf.children.length > 0) {
+          leaf.activeChildIdx = 0;
+          leaf = leaf.children[0];
+        }
+        currentTreeNode = leaf;
+        syncMovesArrayFromTree();
+      } else {
+        const built = buildTreeFromLinearMoves(parsed.moves);
+        gameTreeRoot = built.root;
+        currentTreeNode = built.leaf;
+        syncMovesArrayFromTree();
+      }
+      rebuildBoardToMove(curMove);
       syncMetaNames();
       exportSgfToBox();
       showToast(kt("sgfLoadOk").replace("{n}", moves.length));
@@ -9472,7 +10199,16 @@
       document.getElementById('boardSizeSelect').value = parsed.size;
 
       initGameEngine(parsed.size, parsed.setupB, parsed.setupW);
-      moves = parsed.moves;
+      if (parsed.treeRoot) {
+        gameTreeRoot = parsed.treeRoot;
+        currentTreeNode = gameTreeRoot;
+        syncMovesArrayFromTree();
+      } else {
+        const built = buildTreeFromLinearMoves(parsed.moves);
+        gameTreeRoot = built.root;
+        currentTreeNode = built.root;
+        syncMovesArrayFromTree();
+      }
       rebuildBoardToMove(0);
 
       isAnimating = true;
