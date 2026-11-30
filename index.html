@@ -1362,6 +1362,322 @@
       line-height: 1.45;
     }
 
+    /* ================= GO-RESULTS Inspired AI Analysis Studio ================= */
+    .right-panel-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-warm);
+      padding: 4px;
+      border-radius: 14px;
+      border: 1px solid var(--border-soft);
+      margin-bottom: 14px;
+    }
+
+    .right-tab-btn {
+      border: none;
+      background: transparent;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.18s ease;
+    }
+
+    .right-tab-btn.active {
+      background: #FFFFFF;
+      color: var(--text-main);
+      box-shadow: 0 2px 8px rgba(44, 34, 30, 0.08);
+    }
+
+    .ai-studio-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ai-studio-wrap[hidden],
+    .sgf-panel-wrap[hidden] {
+      display: none !important;
+    }
+
+    .ai-hero-card {
+      background: linear-gradient(180deg, #FFFFFF 0%, #FFFBF2 100%);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 14px 16px;
+      box-shadow: 0 4px 14px rgba(44, 34, 30, 0.05);
+    }
+
+    .ai-hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ai-tier-pills {
+      display: inline-flex;
+      background: var(--bg-warm);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 3px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .ai-tier-btn {
+      border: none;
+      background: transparent;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.16s ease;
+    }
+
+    .ai-tier-btn.active {
+      background: #EA580C;
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(234, 88, 12, 0.28);
+    }
+
+    .ai-score-big {
+      text-align: center;
+      font-size: 2.05rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin: 4px 0 10px;
+      color: #1E293B;
+    }
+
+    .ai-score-big.white-lead {
+      color: #E11D48;
+    }
+
+    .ai-score-big.even-lead {
+      color: #B45309;
+    }
+
+    .ai-winbar-track {
+      height: 12px;
+      background: #F1F5F9;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #CBD5E1;
+      margin-bottom: 7px;
+    }
+
+    .ai-winbar-black {
+      height: 100%;
+      width: 50%;
+      background: linear-gradient(90deg, #1E293B 0%, #334155 100%);
+      transition: width 0.28s ease;
+    }
+
+    .ai-winbar-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .ai-hero-toggles {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-soft);
+    }
+
+    .ai-commentary-card {
+      background: #F0F7FF;
+      border: 1px solid #BFDBFE;
+      border-radius: 16px;
+      padding: 12px 14px;
+    }
+
+    .ai-commentary-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #1D4ED8;
+    }
+
+    .ai-commentary-body {
+      font-size: 0.87rem;
+      line-height: 1.5;
+      color: #1E293B;
+      font-weight: 600;
+    }
+
+    .ai-var-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #ECFDF5;
+      border: 1.5px solid #34D399;
+      border-radius: 14px;
+      padding: 9px 12px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #065F46;
+    }
+
+    .ai-var-banner[hidden] {
+      display: none !important;
+    }
+
+    .ai-stats-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 12px 14px;
+    }
+
+    .ai-stats-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      row-gap: 7px;
+      column-gap: 8px;
+      font-size: 0.83rem;
+      margin-bottom: 10px;
+    }
+
+    .ai-stat-val-b {
+      text-align: right;
+      font-weight: 800;
+      color: #0F172A;
+    }
+
+    .ai-stat-label {
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #C2410C;
+      padding: 0 6px;
+    }
+
+    .ai-stat-val-w {
+      text-align: left;
+      font-weight: 800;
+      color: #475569;
+    }
+
+    .ai-grade-pill {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: #FEF3C7;
+      color: #B45309;
+      font-weight: 900;
+      font-size: 0.84rem;
+    }
+
+    .ai-graph-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 12px 14px;
+    }
+
+    .ai-graph-svg {
+      width: 100%;
+      height: 112px;
+      display: block;
+      cursor: pointer;
+      border-radius: 10px;
+      background: #FAF8F5;
+      border: 1px solid var(--border-soft);
+    }
+
+    .ai-mistakes-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .ai-mistake-chip {
+      border: 1px solid #FCA5A5;
+      background: #FEF2F2;
+      color: #991B1B;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .ai-mistake-chip:hover {
+      background: #FEE2E2;
+      transform: translateY(-1px);
+    }
+
+    .ai-cands-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .ai-cand-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-soft);
+      background: #FFFFFF;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-main);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .ai-cand-btn:hover {
+      border-color: var(--accent-amber);
+      background: #FFFBEB;
+    }
+
+    .ai-cand-btn.top1 {
+      border-color: #1E293B;
+      background: #F8FAFC;
+    }
+
+    .ai-cand-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      font-size: 0.72rem;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
     /* Scoreboard */
     .score-box {
       display: grid;
@@ -2614,8 +2930,9 @@
                 ⚙️ 9×9 · 2-Player · Komi 7.5 ▾
               </button>
 
-              <!-- Top Right Controls: Stone Faces + Lock Screen + Enlarge Board + Sound -->
+              <!-- Top Right Controls: AI Analysis + Stone Faces + Lock Screen + Enlarge Board + Sound -->
               <div class="top-ctrl-btns">
+                <button type="button" id="aiAnalysisToggleBtn" class="snd-toggle-btn" onclick="toggleAiAnalysisMode()" aria-pressed="false">🔬 AI Analysis</button>
                 <button type="button" id="faceToggleBtn" class="snd-toggle-btn zoom-active" onclick="toggleStoneFaces()">😊 Faces: ON</button>
                 <button type="button" id="lockScrollBtn" class="snd-toggle-btn" onclick="toggleScrollLock()" aria-pressed="false">🔓 Lock Screen</button>
                 <button type="button" id="zoomBoardBtn" class="snd-toggle-btn" onclick="toggleBoardZoom()">🔍 Enlarge Board</button>
@@ -2802,8 +3119,117 @@
             </div>
           </div>
 
-          <!-- Right Column: Game Info, SGF I/O & Send to Coach -->
+          <!-- Right Column: AI Analysis Studio (GO-RESULTS Style) + Game SGF & Coach -->
           <div class="kifu-panel" id="kifuRightPanel">
+            <div class="right-panel-tabs" role="tablist">
+              <button type="button" class="right-tab-btn" id="rightTabAi" onclick="switchRightPanelTab('ai')">🔬 AI Analysis</button>
+              <button type="button" class="right-tab-btn active" id="rightTabSgf" onclick="switchRightPanelTab('sgf')">📝 SGF &amp; Coach</button>
+            </div>
+
+            <!-- Tab 1: GO-RESULTS Inspired AI Analysis Cockpit -->
+            <div id="aiAnalysisStudio" class="ai-studio-wrap" hidden>
+              <!-- Variation Exploration Banner -->
+              <div id="aiVarBanner" class="ai-var-banner" hidden>
+                <span id="aiVarBannerText">🌿 Exploring Variation</span>
+                <button type="button" class="setup-share-btn" style="padding: 4px 10px; font-size: 0.76rem;" id="aiVarReturnBtn" onclick="exitVariationMode()">
+                  ↩️ Return to Game
+                </button>
+              </div>
+
+              <!-- Live Evaluation Hero Card -->
+              <div class="ai-hero-card">
+                <div class="ai-hero-top">
+                  <div class="ai-tier-pills" id="aiTierPills">
+                    <button type="button" class="ai-tier-btn active" data-tier="mini" onclick="setAiAnalysisTier('mini')">Mini</button>
+                    <button type="button" class="ai-tier-btn" data-tier="lite" onclick="setAiAnalysisTier('lite')">Lite</button>
+                    <button type="button" class="ai-tier-btn" data-tier="pro" onclick="setAiAnalysisTier('pro')">Pro</button>
+                  </div>
+                  <span id="aiEngineStatus" style="font-size: 0.76rem; font-weight: 800; color: var(--text-muted);">Ready</span>
+                </div>
+
+                <div id="aiScoreBig" class="ai-score-big even-lead">Even</div>
+
+                <div class="ai-winbar-track">
+                  <div id="aiWinbarBlack" class="ai-winbar-black" style="width: 50%;"></div>
+                </div>
+                <div class="ai-winbar-meta">
+                  <span id="aiWinBlackTxt">⚫ 50.0%</span>
+                  <span id="aiKomiMetaTxt" style="color: var(--text-muted);">Komi 7.5</span>
+                  <span id="aiWinWhiteTxt">⚪ 50.0%</span>
+                </div>
+
+                <div class="ai-hero-toggles">
+                  <button type="button" class="snd-toggle-btn zoom-active" id="aiCandOverlayBtn" onclick="toggleAiCandOverlay()">🎯 Candidates: ON</button>
+                  <button type="button" class="snd-toggle-btn" id="aiTerritoryBtn" onclick="toggleAiTerritoryOverlay()">🗺️ Territory</button>
+                  <button type="button" class="snd-toggle-btn" id="aiReanalyzeBtn" onclick="runLiveBoardAnalysis(true)">🔄 Analyze</button>
+                </div>
+              </div>
+
+              <!-- Top Recommended Moves Grid -->
+              <div class="ai-stats-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                  <span id="aiCandsTitle" style="font-size: 0.8rem; font-weight: 800; color: var(--text-muted);">🎯 Top AI Moves (Hover for PV · Click to Play)</span>
+                </div>
+                <div id="aiCandsList" class="ai-cands-list"></div>
+              </div>
+
+              <!-- Live Natural-Language Commentary Card -->
+              <div class="ai-commentary-card">
+                <div class="ai-commentary-head">
+                  <span id="aiCommentaryLabel">🤖 AI Commentary</span>
+                  <span id="aiMoveQualityBadge"></span>
+                </div>
+                <div id="aiCommentaryBody" class="ai-commentary-body">
+                  Enable AI Analysis to view real-time move recommendations, winrate, and coaching commentary.
+                </div>
+              </div>
+
+              <!-- Player Accuracy & Grade Table (GO-RESULTS Style) -->
+              <div class="ai-stats-card">
+                <div class="ai-stats-grid">
+                  <div class="ai-stat-val-b" id="statBHeader">⚫ Black</div>
+                  <div class="ai-stat-label" id="statTitleMid">Match Review</div>
+                  <div class="ai-stat-val-w" id="statWHeader">⚪ White</div>
+
+                  <div class="ai-stat-val-b" id="statBTop1">—</div>
+                  <div class="ai-stat-label" id="statLblTop1">Top-1 Match</div>
+                  <div class="ai-stat-val-w" id="statWTop1">—</div>
+
+                  <div class="ai-stat-val-b" id="statBTop5">—</div>
+                  <div class="ai-stat-label" id="statLblTop5">Direction Match</div>
+                  <div class="ai-stat-val-w" id="statWTop5">—</div>
+
+                  <div class="ai-stat-val-b" id="statBBlunder">—</div>
+                  <div class="ai-stat-label" id="statLblBlunder">Blunders</div>
+                  <div class="ai-stat-val-w" id="statWBlunder">—</div>
+
+                  <div class="ai-stat-val-b" id="statBAvgLoss">—</div>
+                  <div class="ai-stat-label" id="statLblAvgLoss">Avg Loss</div>
+                  <div class="ai-stat-val-w" id="statWAvgLoss">—</div>
+
+                  <div class="ai-stat-val-b"><span class="ai-grade-pill" id="statBGrade">—</span></div>
+                  <div class="ai-stat-label" id="statLblGrade">Grade</div>
+                  <div class="ai-stat-val-w"><span class="ai-grade-pill" id="statWGrade">—</span></div>
+                </div>
+
+                <button type="button" class="setup-start-btn" id="aiFullReviewBtn" style="width: 100%; padding: 9px 14px;" onclick="toggleFullGameReview()">
+                  🔬 Analyze Full Game
+                </button>
+              </div>
+
+              <!-- Interactive Winrate Graph & Key Mistakes -->
+              <div class="ai-graph-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                  <span id="aiGraphTitle" style="font-size: 0.8rem; font-weight: 800; color: var(--text-muted);">📈 Winrate Trend (Click to Jump)</span>
+                  <span id="aiGraphMoveTag" style="font-size: 0.76rem; font-weight: 800; color: #B45309;">Move 0</span>
+                </div>
+                <svg id="aiWinrateSvg" class="ai-graph-svg" viewBox="0 0 320 112" preserveAspectRatio="none" onclick="onWinrateGraphClick(event)"></svg>
+                <div id="aiMistakesList" class="ai-mistakes-list"></div>
+              </div>
+            </div>
+
+            <!-- Tab 2: Existing Game Details, SGF I/O & Send to Coach -->
+            <div id="sgfPanelWrap" class="sgf-panel-wrap">
             <h3 style="font-size: 1.25rem; margin-bottom: 14px;" data-i18n="kifu_right_title">📝 Game Details & SGF Record</h3>
             
             <div class="meta-grid-2">
@@ -2850,6 +3276,7 @@
             <button type="button" class="btn" style="width: 100%; padding: 13px; font-size: 0.96rem;" onclick="sendKifuToTeacher()" data-i18n="btn_send_kifu">
               💬 Send Game & Questions to Coach (WhatsApp)
             </button>
+            </div>
           </div>
         </div>
       </div>
@@ -3562,6 +3989,21 @@
     let estActive = false;
     let estOwnership = null;
 
+    // GO-RESULTS Inspired Live AI Analysis & Full-Game Review Studio State
+    let aiAnalysisOn = false;
+    let aiAnalysisTier = 'mini'; // 'mini' | 'lite' | 'pro'
+    let aiShowCandidates = true;
+    let aiShowTerritory = false;
+    let aiLiveCands = [];
+    let aiLiveEval = null;
+    let aiHoverCand = null;
+    let aiLiveRunToken = 0;
+    let aiLiveDebounceTimer = null;
+    let aiReviewData = [];
+    let aiReviewRunning = false;
+    let aiReviewCancelToken = 0;
+    let aiMainLineBackup = null;
+
     // Cute Capture Pop & Sparkle Animation Engine + Punigo Squishy Drop & Illegal Flash
     let captureAnims = [];
     let captureAnimRafId = null;
@@ -3938,7 +4380,52 @@
         rule4Title: "Two passes end the game",
         rule4Desc: "When both players pass consecutively, the game ends. Whoever controls more stones + surrounded territory (plus Komi) wins!",
         rulesCloseBtn: "Got it",
-        rulesQuick5Btn: "🌱 Play 5×5 Intro vs AI"
+        rulesQuick5Btn: "🌱 Play 5×5 Intro vs AI",
+        aiToggleBtn: "🔬 AI Analysis",
+        aiToggleBtnOn: "🔬 AI Analysis: ON",
+        tabAi: "🔬 AI Analysis",
+        tabSgf: "📝 SGF & Coach",
+        aiVarText: "🌿 Variation Branch ({n} moves)",
+        aiVarReturn: "↩️ Return to Game",
+        aiVarEnteredToast: "🌿 Variation mode: main game saved! Click 'Return to Game' anytime.",
+        aiVarRestoredToast: "↩️ Returned to the original game!",
+        aiStatusReady: "Ready",
+        aiStatusAnalyzing: "Analyzing...",
+        aiStatusKata: "KataGo b15",
+        aiStatusTactical: "Tactical Engine",
+        aiEven: "Even",
+        aiLeadB: "B +{n}",
+        aiLeadW: "W +{n}",
+        aiCandBtnOn: "🎯 Candidates: ON",
+        aiCandBtnOff: "🎯 Candidates: OFF",
+        aiTerrBtnOn: "🗺️ Territory: ON",
+        aiTerrBtnOff: "🗺️ Territory",
+        aiReanalyzeBtn: "🔄 Analyze",
+        aiCandsTitle: "🎯 Top AI Moves (Hover for PV · Click to Play)",
+        aiCommentaryLabel: "🤖 AI Commentary",
+        aiCommentaryIdle: "Enable AI Analysis to view real-time move recommendations, winrate, and coaching commentary. Step back and play any move to explore variations.",
+        aiPuzzleDisabled: "AI Analysis is paused in Puzzle Mode so you can solve independently!",
+        statBHeader: "⚫ Black",
+        statWHeader: "⚪ White",
+        statTitleMid: "Match Review",
+        statLblTop1: "Top-1 Match",
+        statLblTop5: "Direction Match",
+        statLblBlunder: "Blunders",
+        statLblAvgLoss: "Avg Loss",
+        statLblGrade: "Grade",
+        aiFullReviewBtn: "🔬 Analyze Full Game",
+        aiFullReviewStop: "⏹️ Stop ({cur}/{tot})",
+        aiFullReviewNeedMoves: "Play or load at least 2 moves to run a full-game review!",
+        aiFullReviewDone: "✅ Full-game AI review complete! Click the graph or mistake chips to jump.",
+        aiGraphTitle: "📈 Winrate Trend (Click to Jump)",
+        aiMoveTag: "Move {n}",
+        aiNoMistakes: "Run 'Analyze Full Game' above to scan every move for key mistakes.",
+        aiMistakeClean: "🎉 Solid game! No major mistakes detected.",
+        qBest: "⭐ Top-1 Best",
+        qGood: "✅ Solid",
+        qInacc: "⚠️ Slight Loss",
+        qMistake: "🟠 Mistake",
+        qBlunder: "🔴 Blunder"
       },
       zh: {
         sndOn: "🔊 音效",
@@ -4056,7 +4543,52 @@
         rule4Title: "双方虚手终局数子",
         rule4Desc: "当黑白双方连续虚手时对局结束，比拼谁围住的地盘与棋子总数更多（加上贴目）即获胜！",
         rulesCloseBtn: "我知道啦",
-        rulesQuick5Btn: "🌱 立即试玩 5×5 启蒙 AI"
+        rulesQuick5Btn: "🌱 立即试玩 5×5 启蒙 AI",
+        aiToggleBtn: "🔬 AI 分析",
+        aiToggleBtnOn: "🔬 AI 分析: 开",
+        tabAi: "🔬 AI 实时分析",
+        tabSgf: "📝 棋谱与发老师",
+        aiVarText: "🌿 变化分支探索中（第 {n} 手）",
+        aiVarReturn: "↩️ 返回实战原谱",
+        aiVarEnteredToast: "🌿 已进入变化探索模式（原实战棋谱已保留），随时可一键返回实战！",
+        aiVarRestoredToast: "↩️ 已返回实战原谱！",
+        aiStatusReady: "就绪",
+        aiStatusAnalyzing: "分析中...",
+        aiStatusKata: "KataGo 引擎",
+        aiStatusTactical: "战术引擎",
+        aiEven: "均势",
+        aiLeadB: "黑 +{n}",
+        aiLeadW: "白 +{n}",
+        aiCandBtnOn: "🎯 选点: 开",
+        aiCandBtnOff: "🎯 选点: 关",
+        aiTerrBtnOn: "🗺️ 领地: 开",
+        aiTerrBtnOff: "🗺️ 领地热图",
+        aiReanalyzeBtn: "🔄 重新分析",
+        aiCandsTitle: "🎯 AI 推荐选点（悬停看变化 · 点击试下）",
+        aiCommentaryLabel: "🤖 AI 实时解说",
+        aiCommentaryIdle: "开启 AI 分析后，棋盘将实时显示最佳选点、胜率目数与着法解说；回退后直接落子即可自由探索变化图。",
+        aiPuzzleDisabled: "做题模式下已暂停 AI 分析，请独立思考解题哦！",
+        statBHeader: "⚫ 黑方",
+        statWHeader: "⚪ 白方",
+        statTitleMid: "对局统计",
+        statLblTop1: "一选命中",
+        statLblTop5: "方向命中",
+        statLblBlunder: "大恶手",
+        statLblAvgLoss: "平均失目",
+        statLblGrade: "综合评级",
+        aiFullReviewBtn: "🔬 一键全盘分析",
+        aiFullReviewStop: "⏹️ 停止分析 ({cur}/{tot})",
+        aiFullReviewNeedMoves: "请先下满至少 2 手棋或导入棋谱后再进行全盘分析！",
+        aiFullReviewDone: "✅ 全盘 AI 复盘分析已完成！点击胜率曲线或问题手标签可直接跳转。",
+        aiGraphTitle: "📈 胜率走势图（点击可跳手）",
+        aiMoveTag: "第 {n} 手",
+        aiNoMistakes: "点击上方「一键全盘分析」扫描整盘棋，自动标出关键失误点。",
+        aiMistakeClean: "🎉 下得很稳健！整盘没有发现明显大恶手。",
+        qBest: "⭐ 一选最佳",
+        qGood: "✅ 好棋",
+        qInacc: "⚠️ 缓手",
+        qMistake: "🟠 问题手",
+        qBlunder: "🔴 大恶手"
       }
     };
 
@@ -4312,7 +4844,9 @@
       if (typeof kgEvalCache !== 'undefined' && kgEvalCache.clear) kgEvalCache.clear();
       exportSgfToBox();
       updateSetupDrawerUI();
+      updateAiStudioLabels();
       if (estActive) runEstimateAnalysis();
+      if (aiAnalysisOn && !isPuzzleMode) runLiveBoardAnalysis(true);
     }
 
     function applySetupAndPlay() {
@@ -4574,6 +5108,7 @@
       updateLockBtnUI();
       updateZoomBtnUI();
       updateSetupDrawerUI();
+      updateAiStudioLabels();
       updateAutoPlayBtnUI();
       updateMarkBtnUI();
       updateNavTooltips();
@@ -4692,6 +5227,7 @@
       curMove = 0;
       isAIThinking = false;
       hoverCoord = null;
+      resetAiStudioOnNewGame();
 
       rebuildBoardToMove(0);
       exportSgfToBox();
@@ -4788,9 +5324,11 @@
         spawnCaptureEffects(lastCapturedStones);
       }
 
+      aiHoverCand = null;
       updateUI();
       drawBoard();
       if (estActive) runEstimateAnalysis();
+      onBoardPositionChangedForAi();
     }
 
     function applyMoveOnGrid(brd, numGrid, x, y, color, moveNo) {
@@ -4923,12 +5461,21 @@
       if (x >= 0 && !isLegalMove(x, y, color)) return false;
 
       if (curMove < moves.length) {
+        if (aiAnalysisOn && !isPuzzleMode && !aiMainLineBackup) {
+          aiMainLineBackup = {
+            moves: moves.map(m => ({ x: m.x, y: m.y, c: m.c })),
+            curMove: curMove,
+            reviewData: aiReviewData.slice()
+          };
+          showToast(kt("aiVarEnteredToast"));
+        }
         moves = moves.slice(0, curMove);
       }
 
       let prevCaps = capB + capW;
       moves.push({ x, y, c: color });
       hoverCoord = null;
+      if (aiMainLineBackup) updateAiVarBannerUI();
 
       if (x >= 0) {
         hidePassNotice();
@@ -5082,6 +5629,10 @@
             ctx.strokeRect(cx - sz / 2, cy - sz / 2, sz, sz);
           }
         }
+      }
+
+      if (aiAnalysisOn && !isPuzzleMode) {
+        drawAiAnalysisOverlays();
       }
 
       if (illegalFlash) {
@@ -5446,11 +5997,20 @@
       if (e.pointerType === 'mouse' && activePointerId === null) {
         const pt = getBoardCoordFromEvent(e);
         if (!pt) {
-          if (hoverCoord) { hoverCoord = null; drawBoard(); }
+          if (hoverCoord || aiHoverCand) {
+            hoverCoord = null;
+            aiHoverCand = null;
+            drawBoard();
+          }
           return;
         }
-        if (!hoverCoord || hoverCoord.x !== pt.x || hoverCoord.y !== pt.y) {
+        const matchedCand = (aiAnalysisOn && aiShowCandidates && !isPuzzleMode)
+          ? aiLiveCands.find(c => c.x === pt.x && c.y === pt.y) || null
+          : null;
+        const candChanged = matchedCand !== aiHoverCand;
+        if (!hoverCoord || hoverCoord.x !== pt.x || hoverCoord.y !== pt.y || candChanged) {
           hoverCoord = pt;
+          aiHoverCand = matchedCand;
           drawBoard();
         }
       }
@@ -5493,15 +6053,17 @@
     canvas.addEventListener('pointercancel', (e) => {
       if (activePointerId !== e.pointerId) return;
       resetTouchAimState();
-      if (hoverCoord) {
+      if (hoverCoord || aiHoverCand) {
         hoverCoord = null;
+        aiHoverCand = null;
       }
       drawBoard();
     });
 
     canvas.addEventListener('pointerleave', (e) => {
-      if (e.pointerType === 'mouse' && !isTouchAiming && hoverCoord) {
+      if (e.pointerType === 'mouse' && !isTouchAiming && (hoverCoord || aiHoverCand)) {
         hoverCoord = null;
+        aiHoverCand = null;
         drawBoard();
       }
     });
@@ -6351,7 +6913,7 @@
           winPla,
           leadPla
         };
-        if (kgEvalCache.size >= 8) {
+        if (kgEvalCache.size >= 64) {
           kgEvalCache.delete(kgEvalCache.keys().next().value);
         }
         kgEvalCache.set(cacheKey, result);
@@ -7195,6 +7757,1086 @@
       }
     }
 
+    // =====================================================
+    // GO-RESULTS Inspired Live AI Analysis & Full-Game Review Studio
+    // =====================================================
+    function coordToLabel(x, y) {
+      if (x < 0 || y < 0 || x >= BOARD_SIZE || y >= BOARD_SIZE) return "Pass";
+      return COLS_LABEL[x] + String(BOARD_SIZE - y);
+    }
+
+    function resetAiStudioOnNewGame() {
+      aiReviewCancelToken++;
+      aiLiveRunToken++;
+      aiReviewRunning = false;
+      if (aiLiveDebounceTimer) {
+        clearTimeout(aiLiveDebounceTimer);
+        aiLiveDebounceTimer = null;
+      }
+      aiLiveCands = [];
+      aiLiveEval = null;
+      aiHoverCand = null;
+      aiReviewData = [];
+      aiMainLineBackup = null;
+      updateAiVarBannerUI();
+      renderAiReviewStats();
+      renderAiWinrateGraph();
+      renderAiMistakesList();
+      renderAiCandsList();
+      const badge = document.getElementById('aiMoveQualityBadge');
+      if (badge) badge.innerHTML = "";
+      const body = document.getElementById('aiCommentaryBody');
+      if (body) body.innerText = isPuzzleMode ? kt("aiPuzzleDisabled") : kt("aiCommentaryIdle");
+      const scoreEl = document.getElementById('aiScoreBig');
+      if (scoreEl) {
+        scoreEl.className = "ai-score-big even-lead";
+        scoreEl.innerText = kt("aiEven");
+      }
+      const bar = document.getElementById('aiWinbarBlack');
+      if (bar) bar.style.width = "50%";
+      const wb = document.getElementById('aiWinBlackTxt');
+      const ww = document.getElementById('aiWinWhiteTxt');
+      if (wb) wb.innerText = "⚫ 50.0%";
+      if (ww) ww.innerText = "⚪ 50.0%";
+      const statusEl = document.getElementById('aiEngineStatus');
+      if (statusEl) statusEl.innerText = kt("aiStatusReady");
+      updateAiFullReviewBtnUI();
+    }
+
+    function updateAiVarBannerUI() {
+      const banner = document.getElementById('aiVarBanner');
+      if (!banner) return;
+      if (aiMainLineBackup) {
+        banner.hidden = false;
+        const txt = document.getElementById('aiVarBannerText');
+        if (txt) txt.innerText = kt("aiVarText").replace("{n}", curMove);
+        const btn = document.getElementById('aiVarReturnBtn');
+        if (btn) btn.innerText = kt("aiVarReturn");
+      } else {
+        banner.hidden = true;
+      }
+    }
+
+    function exitVariationMode() {
+      if (!aiMainLineBackup) return;
+      const saved = aiMainLineBackup;
+      aiMainLineBackup = null;
+      moves = saved.moves.map(m => ({ x: m.x, y: m.y, c: m.c }));
+      aiReviewData = saved.reviewData.slice();
+      updateAiVarBannerUI();
+      rebuildBoardToMove(saved.curMove);
+      exportSgfToBox();
+      renderAiReviewStats();
+      renderAiWinrateGraph();
+      renderAiMistakesList();
+      showToast(kt("aiVarRestoredToast"));
+    }
+
+    function updateAiFullReviewBtnUI(cur = 0, tot = 0) {
+      const btn = document.getElementById('aiFullReviewBtn');
+      if (!btn) return;
+      if (aiReviewRunning) {
+        btn.innerText = kt("aiFullReviewStop").replace("{cur}", cur).replace("{tot}", tot);
+      } else {
+        btn.innerText = kt("aiFullReviewBtn");
+      }
+    }
+
+    function updateAiStudioLabels() {
+      const setTxt = (id, text) => {
+        const el = document.getElementById(id);
+        if (el) el.innerText = text;
+      };
+
+      const toggleBtn = document.getElementById('aiAnalysisToggleBtn');
+      if (toggleBtn) {
+        toggleBtn.innerText = aiAnalysisOn ? kt("aiToggleBtnOn") : kt("aiToggleBtn");
+        toggleBtn.classList.toggle('zoom-active', aiAnalysisOn);
+      }
+
+      setTxt('rightTabAi', kt("tabAi"));
+      setTxt('rightTabSgf', kt("tabSgf"));
+      setTxt('aiVarReturnBtn', kt("aiVarReturn"));
+
+      const candBtn = document.getElementById('aiCandOverlayBtn');
+      if (candBtn) {
+        candBtn.innerText = aiShowCandidates ? kt("aiCandBtnOn") : kt("aiCandBtnOff");
+        candBtn.classList.toggle('zoom-active', aiShowCandidates);
+      }
+      const terrBtn = document.getElementById('aiTerritoryBtn');
+      if (terrBtn) {
+        terrBtn.innerText = aiShowTerritory ? kt("aiTerrBtnOn") : kt("aiTerrBtnOff");
+        terrBtn.classList.toggle('zoom-active', aiShowTerritory);
+      }
+
+      setTxt('aiReanalyzeBtn', kt("aiReanalyzeBtn"));
+      setTxt('aiCandsTitle', kt("aiCandsTitle"));
+      setTxt('aiCommentaryLabel', kt("aiCommentaryLabel"));
+      setTxt('statBHeader', kt("statBHeader"));
+      setTxt('statWHeader', kt("statWHeader"));
+      setTxt('statTitleMid', kt("statTitleMid"));
+      setTxt('statLblTop1', kt("statLblTop1"));
+      setTxt('statLblTop5', kt("statLblTop5"));
+      setTxt('statLblBlunder', kt("statLblBlunder"));
+      setTxt('statLblAvgLoss', kt("statLblAvgLoss"));
+      setTxt('statLblGrade', kt("statLblGrade"));
+      setTxt('aiGraphTitle', kt("aiGraphTitle"));
+      setTxt('aiGraphMoveTag', kt("aiMoveTag").replace("{n}", curMove));
+      setTxt('aiKomiMetaTxt', `${kt("summaryKomi")} ${GAME_KOMI}`);
+
+      updateAiVarBannerUI();
+      updateAiFullReviewBtnUI();
+
+      if (aiLiveEval) {
+        renderAiHeroEval();
+        renderAiLiveCommentary();
+      } else {
+        setTxt('aiEngineStatus', kt("aiStatusReady"));
+        setTxt('aiScoreBig', kt("aiEven"));
+        setTxt('aiCommentaryBody', isPuzzleMode ? kt("aiPuzzleDisabled") : kt("aiCommentaryIdle"));
+      }
+      renderAiMistakesList();
+    }
+
+    function switchRightPanelTab(tab) {
+      const isAi = (tab === 'ai');
+      const tabAi = document.getElementById('rightTabAi');
+      const tabSgf = document.getElementById('rightTabSgf');
+      const studio = document.getElementById('aiAnalysisStudio');
+      const sgfWrap = document.getElementById('sgfPanelWrap');
+
+      if (tabAi) tabAi.classList.toggle('active', isAi);
+      if (tabSgf) tabSgf.classList.toggle('active', !isAi);
+      if (studio) studio.hidden = !isAi;
+      if (sgfWrap) sgfWrap.hidden = isAi;
+
+      if (isAi && !aiAnalysisOn) {
+        aiAnalysisOn = true;
+        updateAiStudioLabels();
+        if (!isPuzzleMode) {
+          runLiveBoardAnalysis(true);
+        }
+      } else {
+        updateAiStudioLabels();
+      }
+    }
+
+    function toggleAiAnalysisMode() {
+      aiAnalysisOn = !aiAnalysisOn;
+      if (aiAnalysisOn) {
+        switchRightPanelTab('ai');
+        if (!isPuzzleMode) {
+          runLiveBoardAnalysis(true);
+        }
+      } else {
+        aiLiveRunToken++;
+        aiLiveCands = [];
+        aiHoverCand = null;
+        updateAiStudioLabels();
+        drawBoard();
+      }
+    }
+
+    function setAiAnalysisTier(tier) {
+      if (tier !== 'mini' && tier !== 'lite' && tier !== 'pro') return;
+      aiAnalysisTier = tier;
+      document.querySelectorAll('#aiTierPills .ai-tier-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tier === tier);
+      });
+      if (aiAnalysisOn && !isPuzzleMode) {
+        runLiveBoardAnalysis(true);
+      }
+    }
+
+    function toggleAiCandOverlay() {
+      aiShowCandidates = !aiShowCandidates;
+      if (!aiShowCandidates) aiHoverCand = null;
+      updateAiStudioLabels();
+      drawBoard();
+    }
+
+    function toggleAiTerritoryOverlay() {
+      aiShowTerritory = !aiShowTerritory;
+      updateAiStudioLabels();
+      drawBoard();
+    }
+
+    function onBoardPositionChangedForAi() {
+      const tag = document.getElementById('aiGraphMoveTag');
+      if (tag) tag.innerText = kt("aiMoveTag").replace("{n}", curMove);
+      if (aiMainLineBackup) updateAiVarBannerUI();
+      if (aiReviewData.length > 0) renderAiWinrateGraph();
+
+      if (!aiAnalysisOn) return;
+      if (isPuzzleMode) {
+        aiLiveCands = [];
+        aiHoverCand = null;
+        const body = document.getElementById('aiCommentaryBody');
+        if (body) body.innerText = kt("aiPuzzleDisabled");
+        return;
+      }
+      if (isAnimating) return;
+
+      if (aiLiveDebounceTimer) clearTimeout(aiLiveDebounceTimer);
+      aiLiveDebounceTimer = setTimeout(() => {
+        aiLiveDebounceTimer = null;
+        runLiveBoardAnalysis(false);
+      }, 85);
+    }
+
+    function computeInfluenceEvalOnBoard(brdSnap, plaToMove = 1) {
+      const N = BOARD_SIZE, N2 = N * N;
+      const own = new Float32Array(N2);
+      let scoreB = 0, scoreW = 0, emptyCount = 0;
+
+      for (let y = 0; y < N; y++) {
+        for (let x = 0; x < N; x++) {
+          const i = y * N + x;
+          if (brdSnap[y][x] === 1) { own[i] = 0.92; scoreB += 1; continue; }
+          if (brdSnap[y][x] === 2) { own[i] = -0.92; scoreW += 1; continue; }
+          emptyCount++;
+          let infB = 0, infW = 0;
+          for (let sy = 0; sy < N; sy++) {
+            for (let sx = 0; sx < N; sx++) {
+              const v = brdSnap[sy][sx];
+              if (v === 0) continue;
+              const d = Math.abs(x - sx) + Math.abs(y - sy);
+              const w = Math.pow(0.55, d);
+              if (v === 1) infB += w; else infW += w;
+            }
+          }
+          if (infB > infW * 1.32 && infB > 0.24) {
+            own[i] = Math.min(0.85, 0.35 + (infB - infW) * 0.45);
+            scoreB += 1;
+          } else if (infW > infB * 1.32 && infW > 0.24) {
+            own[i] = -Math.min(0.85, 0.35 + (infW - infB) * 0.45);
+            scoreW += 1;
+          }
+        }
+      }
+
+      // Sente tempo compensation: having the next move is worth ~2.2 pts early, tapering in endgame
+      const openRatio = emptyCount / Math.max(1, N2);
+      const tempoB = (plaToMove === 1 ? 1 : -1) * (0.4 + 2.4 * openRatio);
+      const rawLeadB = scoreB - (scoreW + GAME_KOMI) + tempoB;
+      const areaDiffB = evaluateSmallBoardArea(brdSnap, 1) * 0.08 + tempoB * 0.5;
+      const leadB = Math.round(((rawLeadB * 0.65) + (areaDiffB * 0.35)) * 10) / 10;
+      const winB = Math.max(0.03, Math.min(0.97, 1 / (1 + Math.exp(-leadB / 5.2))));
+      return { own, leadB, winB };
+    }
+
+    function computeHeuristicPositionAnalysis(brdSnap, koSnap, pla, tier, moveCount, lastMv) {
+      const N = BOARD_SIZE;
+      const opp = pla === 1 ? 2 : 1;
+      const base = computeInfluenceEvalOnBoard(brdSnap, pla);
+      const scoredList = [];
+
+      for (let y = 0; y < N; y++) {
+        for (let x = 0; x < N; x++) {
+          const s = scoreHeuristicMoveOnBoard(brdSnap, koSnap, x, y, pla, 5, moveCount, lastMv);
+          if (s) scoredList.push(s);
+        }
+      }
+
+      scoredList.sort((a, b) => b.rawScore - a.rawScore);
+      const topPool = scoredList.slice(0, 6);
+      const candidates = [];
+
+      if (topPool.length > 0) {
+        const bestRaw = topPool[0].rawScore;
+        const pvDepth = tier === 'pro' ? 3 : (tier === 'lite' ? 2 : 1);
+
+        for (let idx = 0; idx < topPool.length; idx++) {
+          const item = topPool[idx];
+          const pv = [[item.x, item.y]];
+          let refinedAreaDiffB = null;
+
+          if (pvDepth >= 2) {
+            // Find opponent's strongest tactical reply for PV & value refinement
+            let bestReply = null;
+            for (let ry = 0; ry < N; ry++) {
+              for (let rx = 0; rx < N; rx++) {
+                const rs = scoreHeuristicMoveOnBoard(item.sim.tempBoard, item.sim.nextKo, rx, ry, opp, 5, moveCount + 1, { x: item.x, y: item.y });
+                if (rs && (!bestReply || rs.rawScore > bestReply.rawScore)) {
+                  bestReply = rs;
+                }
+              }
+            }
+            if (bestReply) {
+              pv.push([bestReply.x, bestReply.y]);
+              refinedAreaDiffB = evaluateSmallBoardArea(bestReply.sim.tempBoard, 1) * 0.095 - (GAME_KOMI * 0.45);
+              if (pvDepth >= 3 && idx < 4) {
+                let bestFollow = null;
+                for (let fy = 0; fy < N; fy++) {
+                  for (let fx = 0; fx < N; fx++) {
+                    const fs = scoreHeuristicMoveOnBoard(bestReply.sim.tempBoard, bestReply.sim.nextKo, fx, fy, pla, 5, moveCount + 2, { x: bestReply.x, y: bestReply.y });
+                    if (fs && (!bestFollow || fs.rawScore > bestFollow.rawScore)) {
+                      bestFollow = fs;
+                    }
+                  }
+                }
+                if (bestFollow) pv.push([bestFollow.x, bestFollow.y]);
+              }
+            }
+          }
+
+          const rawGap = Math.max(0, bestRaw - item.rawScore);
+          const lossEst = Math.round(Math.min(12, rawGap * 0.14) * 10) / 10;
+          const basePlaLead = pla === 1 ? base.leadB : -base.leadB;
+          let candPlaLead = basePlaLead - lossEst;
+          if (refinedAreaDiffB !== null) {
+            const refPla = pla === 1 ? refinedAreaDiffB : -refinedAreaDiffB;
+            candPlaLead = Math.round(((candPlaLead * 0.55) + (refPla * 0.45)) * 10) / 10;
+          }
+          const candLeadB = Math.round((pla === 1 ? candPlaLead : -candPlaLead) * 10) / 10;
+          const candWinB = Math.max(0.02, Math.min(0.98, 1 / (1 + Math.exp(-candLeadB / 4.8))));
+          const candWinPla = pla === 1 ? candWinB : (1 - candWinB);
+
+          candidates.push({
+            x: item.x,
+            y: item.y,
+            coord: coordToLabel(item.x, item.y),
+            winPla: candWinPla,
+            winB: candWinB,
+            leadB: candLeadB,
+            plaLead: candPlaLead,
+            lossFromBest: 0,
+            pv
+          });
+        }
+
+        // Re-sort by refined player lead and compute exact loss from #1
+        candidates.sort((a, b) => b.plaLead - a.plaLead);
+        const topPlaLead = candidates[0].plaLead;
+        candidates.forEach((c, i) => {
+          c.lossFromBest = i === 0 ? 0 : Math.round(Math.max(0, topPlaLead - c.plaLead) * 10) / 10;
+        });
+      }
+
+      return {
+        winB: candidates.length ? candidates[0].winB : base.winB,
+        leadB: candidates.length ? candidates[0].leadB : base.leadB,
+        own: base.own,
+        candidates,
+        source: 'tactical'
+      };
+    }
+
+    async function computePositionAnalysis(hist, brdSnap, koSnap, pla, tier, moveCount, lastMv) {
+      if (BOARD_SIZE < 9 || typeof ort === 'undefined') {
+        return computeHeuristicPositionAnalysis(brdSnap, koSnap, pla, tier, moveCount, lastMv);
+      }
+
+      try {
+        const rootEval = await runKataGoEval(BOARD_SIZE, hist, pla);
+        const N = BOARD_SIZE, N2 = N * N;
+        const opp = pla === 1 ? 2 : 1;
+
+        const own = new Float32Array(N2);
+        for (let i = 0; i < N2; i++) {
+          const v = Math.tanh(rootEval.own[i]);
+          own[i] = rootEval.pla === 1 ? v : -v;
+        }
+
+        const rootWinB = rootEval.pla === 1 ? rootEval.winPla : (1 - rootEval.winPla);
+        const rootLeadB = (rootEval.pla === 1 ? 1 : -1) * rootEval.leadPla;
+        const rootPlaLead = rootEval.leadPla;
+
+        const legalCands = [];
+        for (let i = 0; i < N2; i++) {
+          const x = i % N, y = Math.floor(i / N);
+          const sim = simulateMove(x, y, pla, brdSnap, koSnap);
+          if (!sim.legal) continue;
+          if (sim.capturedCount === 0 && isTrueEyePoint(brdSnap, x, y, pla)) continue;
+          legalCands.push({ idx: i, x, y, logit: rootEval.pol[i], sim });
+        }
+        legalCands.sort((a, b) => b.logit - a.logit);
+
+        const topN = legalCands.slice(0, 6);
+        const candidates = [];
+
+        if (topN.length > 0) {
+          const maxL = topN[0].logit;
+          const evalCount = tier === 'pro' ? Math.min(6, topN.length) : (tier === 'lite' ? Math.min(4, topN.length) : 0);
+
+          for (let k = 0; k < topN.length; k++) {
+            const c = topN[k];
+            const pv = [[c.x, c.y]];
+            let candWinB = rootWinB;
+            let candLeadB = rootLeadB;
+            let candPlaLead = rootPlaLead - Math.max(0, (maxL - c.logit) * 0.65);
+
+            if (k < evalCount) {
+              const childEval = await runKataGoEval(N, hist, opp, { c: pla, p: c.idx });
+              const cWinPla = 1 - childEval.winPla;
+              candPlaLead = -childEval.leadPla;
+              candWinB = pla === 1 ? cWinPla : (1 - cWinPla);
+              candLeadB = pla === 1 ? candPlaLead : -candPlaLead;
+
+              // Extract opponent's top policy reply for PV preview
+              let bestReplyIdx = -1, bestReplyLogit = -1e9;
+              for (let ri = 0; ri < N2; ri++) {
+                const rx = ri % N, ry = Math.floor(ri / N);
+                if (c.sim.tempBoard[ry][rx] !== 0) continue;
+                if (childEval.pol[ri] > bestReplyLogit) {
+                  const rSim = simulateMove(rx, ry, opp, c.sim.tempBoard, c.sim.nextKo);
+                  if (rSim.legal) {
+                    bestReplyLogit = childEval.pol[ri];
+                    bestReplyIdx = ri;
+                  }
+                }
+              }
+              if (bestReplyIdx >= 0) {
+                const rx = bestReplyIdx % N, ry = Math.floor(bestReplyIdx / N);
+                pv.push([rx, ry]);
+
+                if (tier === 'pro' && k < 3) {
+                  const rSim = simulateMove(rx, ry, opp, c.sim.tempBoard, c.sim.nextKo);
+                  if (rSim.legal) {
+                    const hist2 = hist.concat([{ c: pla, p: c.idx }]);
+                    const grandEval = await runKataGoEval(N, hist2, pla, { c: opp, p: bestReplyIdx });
+                    let bestFollowIdx = -1, bestFollowLogit = -1e9;
+                    for (let fi = 0; fi < N2; fi++) {
+                      const fx = fi % N, fy = Math.floor(fi / N);
+                      if (rSim.tempBoard[fy][fx] !== 0) continue;
+                      if (grandEval.pol[fi] > bestFollowLogit && simulateMove(fx, fy, pla, rSim.tempBoard, rSim.nextKo).legal) {
+                        bestFollowLogit = grandEval.pol[fi];
+                        bestFollowIdx = fi;
+                      }
+                    }
+                    if (bestFollowIdx >= 0) {
+                      pv.push([bestFollowIdx % N, Math.floor(bestFollowIdx / N)]);
+                    }
+                  }
+                }
+              }
+            } else {
+              candLeadB = pla === 1 ? candPlaLead : -candPlaLead;
+              candWinB = Math.max(0.01, Math.min(0.99, 1 / (1 + Math.exp(-candLeadB / 5.5))));
+            }
+
+            const candWinPla = pla === 1 ? candWinB : (1 - candWinB);
+            candidates.push({
+              x: c.x,
+              y: c.y,
+              coord: coordToLabel(c.x, c.y),
+              winPla: candWinPla,
+              winB: candWinB,
+              leadB: Math.round(candLeadB * 10) / 10,
+              plaLead: Math.round(candPlaLead * 10) / 10,
+              lossFromBest: 0,
+              pv
+            });
+          }
+
+          candidates.sort((a, b) => b.plaLead - a.plaLead);
+          const bestPla = candidates[0].plaLead;
+          candidates.forEach((c, i) => {
+            c.lossFromBest = i === 0 ? 0 : Math.round(Math.max(0, bestPla - c.plaLead) * 10) / 10;
+          });
+        }
+
+        return {
+          winB: rootWinB,
+          leadB: Math.round(rootLeadB * 10) / 10,
+          own,
+          candidates,
+          source: 'katago'
+        };
+      } catch (e) {
+        return computeHeuristicPositionAnalysis(brdSnap, koSnap, pla, tier, moveCount, lastMv);
+      }
+    }
+
+    async function runLiveBoardAnalysis(force = false) {
+      if (!aiAnalysisOn || isPuzzleMode) return;
+      const myToken = ++aiLiveRunToken;
+      const mySession = gameSessionId;
+      const statusEl = document.getElementById('aiEngineStatus');
+      if (statusEl) statusEl.innerText = kt("aiStatusAnalyzing");
+
+      const hist = getEncodedHistory();
+      const brdSnap = board.map(r => r.slice());
+      const koSnap = koPoint ? { x: koPoint.x, y: koPoint.y } : null;
+      const pla = nextTurnColor();
+      const lastMv = curMove > 0 ? moves[curMove - 1] : null;
+
+      const res = await computePositionAnalysis(hist, brdSnap, koSnap, pla, aiAnalysisTier, curMove, lastMv);
+      if (myToken !== aiLiveRunToken || mySession !== gameSessionId || !aiAnalysisOn || isPuzzleMode) return;
+
+      aiLiveEval = res;
+      aiLiveCands = res.candidates || [];
+      aiHoverCand = null;
+
+      renderAiHeroEval();
+      renderAiCandsList();
+      renderAiLiveCommentary();
+      drawBoard();
+    }
+
+    function renderAiHeroEval() {
+      if (!aiLiveEval) return;
+      const { winB, leadB, source } = aiLiveEval;
+      const pctB = Math.max(0.5, Math.min(99.5, winB * 100));
+      const pctW = 100 - pctB;
+
+      const statusEl = document.getElementById('aiEngineStatus');
+      if (statusEl) {
+        const tierTag = aiAnalysisTier.toUpperCase();
+        statusEl.innerText = `${source === 'katago' ? kt("aiStatusKata") : kt("aiStatusTactical")} · ${tierTag}`;
+      }
+
+      const scoreEl = document.getElementById('aiScoreBig');
+      if (scoreEl) {
+        const absLead = Math.abs(leadB).toFixed(1);
+        if (Math.abs(leadB) < 0.25) {
+          scoreEl.className = "ai-score-big even-lead";
+          scoreEl.innerText = kt("aiEven");
+        } else if (leadB > 0) {
+          scoreEl.className = "ai-score-big black-lead";
+          scoreEl.innerText = kt("aiLeadB").replace("{n}", absLead);
+        } else {
+          scoreEl.className = "ai-score-big white-lead";
+          scoreEl.innerText = kt("aiLeadW").replace("{n}", absLead);
+        }
+      }
+
+      const bar = document.getElementById('aiWinbarBlack');
+      if (bar) bar.style.width = pctB.toFixed(1) + "%";
+      const wb = document.getElementById('aiWinBlackTxt');
+      const ww = document.getElementById('aiWinWhiteTxt');
+      const km = document.getElementById('aiKomiMetaTxt');
+      if (wb) wb.innerText = `⚫ ${pctB.toFixed(1)}%`;
+      if (ww) ww.innerText = `⚪ ${pctW.toFixed(1)}%`;
+      if (km) km.innerText = `${kt("summaryKomi")} ${GAME_KOMI}`;
+    }
+
+    function renderAiCandsList() {
+      const box = document.getElementById('aiCandsList');
+      if (!box) return;
+      box.innerHTML = "";
+      if (!aiAnalysisOn || !aiLiveCands.length) return;
+
+      aiLiveCands.slice(0, 6).forEach((cand, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ai-cand-btn' + (idx === 0 ? ' is-top1' : '');
+        const dotColor = idx === 0
+          ? '#0F172A'
+          : (cand.lossFromBest <= 0.8 ? '#10B981' : (cand.lossFromBest <= 2.2 ? '#84CC16' : '#F59E0B'));
+        const winPct = (cand.winPla * 100).toFixed(1);
+        const diffTxt = idx === 0
+          ? (cand.plaLead >= 0 ? `+${cand.plaLead.toFixed(1)}` : cand.plaLead.toFixed(1))
+          : `-${cand.lossFromBest.toFixed(1)}`;
+        btn.innerHTML = `<span class="ai-cand-dot" style="background:${dotColor};"></span><span>${cand.coord}</span><span style="opacity:0.75;">${winPct}% (${diffTxt})</span>`;
+        btn.addEventListener('mouseenter', () => {
+          aiHoverCand = cand;
+          drawBoard();
+        });
+        btn.addEventListener('mouseleave', () => {
+          if (aiHoverCand === cand) {
+            aiHoverCand = null;
+            drawBoard();
+          }
+        });
+        btn.addEventListener('click', () => {
+          playAiCandidateMove(cand.x, cand.y);
+        });
+        box.appendChild(btn);
+      });
+    }
+
+    function playAiCandidateMove(x, y) {
+      if (isAIThinking || isPuzzleMode) return;
+      if (isAnimating) stopAutoPlay();
+      if (vsAI && nextTurnColor() === aiColor) return;
+      placeBoardStoneAt({ x, y });
+    }
+
+    function getMoveQualityMeta(revEntry) {
+      if (!revEntry) return null;
+      if (revEntry.top1Match || revEntry.loss < 0.25) {
+        return { label: kt("qBest"), bg: "#DCFCE7", color: "#15803D" };
+      }
+      if (revEntry.loss < 1.2) {
+        return { label: kt("qGood"), bg: "#E0F2FE", color: "#0369A1" };
+      }
+      if (revEntry.loss < 2.4) {
+        return { label: kt("qInacc"), bg: "#FEF3C7", color: "#B45309" };
+      }
+      if (revEntry.loss < 4.0) {
+        return { label: kt("qMistake"), bg: "#FFEDD5", color: "#C2410C" };
+      }
+      return { label: kt("qBlunder"), bg: "#FEE2E2", color: "#B91C1C" };
+    }
+
+    function renderAiLiveCommentary() {
+      const body = document.getElementById('aiCommentaryBody');
+      const badge = document.getElementById('aiMoveQualityBadge');
+      if (!body || !aiLiveEval) return;
+
+      const { winB, leadB } = aiLiveEval;
+      const top1 = aiLiveCands[0];
+      const top2 = aiLiveCands[1];
+      const turn = nextTurnColor();
+      const turnStr = currentLang === 'zh' ? (turn === 1 ? "黑方" : "白方") : (turn === 1 ? "Black" : "White");
+      const phaseZh = curMove < Math.max(8, BOARD_SIZE) ? "布局阶段" : (curMove < BOARD_SIZE * BOARD_SIZE * 0.55 ? "中盘战斗" : "官子收官");
+      const phaseEn = curMove < Math.max(8, BOARD_SIZE) ? "opening phase" : (curMove < BOARD_SIZE * BOARD_SIZE * 0.55 ? "middlegame" : "endgame");
+
+      // If full-game review data exists for current move (and not in variation), display exact move evaluation
+      const revEntry = (!aiMainLineBackup && curMove > 0) ? aiReviewData.find(r => r.moveIdx === curMove) : null;
+      if (badge) {
+        if (revEntry) {
+          const q = getMoveQualityMeta(revEntry);
+          badge.innerHTML = `<span class="ai-quality-tag" style="background:${q.bg};color:${q.color};">${q.label}</span>`;
+        } else {
+          badge.innerHTML = "";
+        }
+      }
+
+      const absLead = Math.abs(leadB).toFixed(1);
+      if (currentLang === 'zh') {
+        let lines = [];
+        if (revEntry) {
+          const who = revEntry.mover === 1 ? "黑" : "白";
+          if (revEntry.top1Match) {
+            lines.push(`第 ${curMove} 手 ${who}落子 ${revEntry.coord} 与 AI 一选完全吻合，是非常敏锐的好棋！`);
+          } else if (revEntry.loss < 0.45) {
+            lines.push(`第 ${curMove} 手 ${who}落子 ${revEntry.coord} 与 AI 一选几乎等价（微差 ${revEntry.loss.toFixed(1)} 目），是很稳健的好棋！`);
+          } else if (revEntry.loss < 1.8) {
+            lines.push(`第 ${curMove} 手 ${who}落子 ${revEntry.coord} 表现稳健（微损 ${revEntry.loss.toFixed(1)} 目），AI 首选为 ${revEntry.bestCoord}。`);
+          } else {
+            lines.push(`第 ${curMove} 手 ${who}落子 ${revEntry.coord} 出现失误（失约 ${revEntry.loss.toFixed(1)} 目），建议改走 AI 推荐的 ${revEntry.bestCoord}！`);
+          }
+        }
+        const sitStr = Math.abs(leadB) < 0.5
+          ? `当前进入${phaseZh}，双方形势非常接近（黑胜率 ${(winB * 100).toFixed(1)}%）。`
+          : (leadB > 0
+            ? `当前处于${phaseZh}，黑棋领先约 ${absLead} 目（黑胜率 ${(winB * 100).toFixed(1)}%）。`
+            : `当前处于${phaseZh}，白棋领先约 ${absLead} 目（白胜率 ${((1 - winB) * 100).toFixed(1)}%）。`);
+        lines.push(sitStr);
+        if (top1) {
+          let rec = `轮到${turnStr}行棋：AI 首推 ${top1.coord}（胜率 ${(top1.winPla * 100).toFixed(1)}%）`;
+          if (top2) rec += `，次选可考虑 ${top2.coord}（差 ${top2.lossFromBest.toFixed(1)} 目）`;
+          rec += `。悬停选点可预览后续变化，点击即可直接试下！`;
+          lines.push(rec);
+        }
+        body.innerText = lines.join(" ");
+      } else {
+        let lines = [];
+        if (revEntry) {
+          const who = revEntry.mover === 1 ? "Black" : "White";
+          if (revEntry.top1Match) {
+            lines.push(`Move #${curMove} (${who} ${revEntry.coord}) matches AI's top recommendation — sharp play!`);
+          } else if (revEntry.loss < 0.45) {
+            lines.push(`Move #${curMove} (${who} ${revEntry.coord}) is nearly equal to AI's top choice (-${revEntry.loss.toFixed(1)} pts).`);
+          } else if (revEntry.loss < 1.8) {
+            lines.push(`Move #${curMove} (${who} ${revEntry.coord}) is solid (-${revEntry.loss.toFixed(1)} pts); AI slightly preferred ${revEntry.bestCoord}.`);
+          } else {
+            lines.push(`Move #${curMove} (${who} ${revEntry.coord}) lost ~${revEntry.loss.toFixed(1)} pts — AI recommended ${revEntry.bestCoord} instead.`);
+          }
+        }
+        const sitStr = Math.abs(leadB) < 0.5
+          ? `Even position in the ${phaseEn} (Black ${(winB * 100).toFixed(1)}%).`
+          : (leadB > 0
+            ? `Black leads by ~${absLead} pts in the ${phaseEn} (${(winB * 100).toFixed(1)}%).`
+            : `White leads by ~${absLead} pts in the ${phaseEn} (${((1 - winB) * 100).toFixed(1)}%).`);
+        lines.push(sitStr);
+        if (top1) {
+          let rec = `${turnStr} to move: AI prefers ${top1.coord} (${(top1.winPla * 100).toFixed(1)}%)`;
+          if (top2) rec += `, with ${top2.coord} (-${top2.lossFromBest.toFixed(1)} pts) as an alternative`;
+          rec += `. Hover any bubble for PV or click to play.`;
+          lines.push(rec);
+        }
+        body.innerText = lines.join(" ");
+      }
+    }
+
+    function drawAiAnalysisOverlays() {
+      // 1. Optional AI Territory Ownership Heatmap
+      if (aiShowTerritory && !estActive && aiLiveEval && aiLiveEval.own && aiLiveEval.own.length === BOARD_SIZE * BOARD_SIZE) {
+        for (let i = 0; i < BOARD_SIZE * BOARD_SIZE; i++) {
+          const x = i % BOARD_SIZE, y = Math.floor(i / BOARD_SIZE);
+          const own = aiLiveEval.own[i];
+          if (Math.abs(own) < 0.22) continue;
+          const cx = MARGIN + x * GRID_SIZE, cy = MARGIN + y * GRID_SIZE;
+          const sz = GRID_SIZE * (Math.abs(own) > 0.6 ? 0.34 : 0.24);
+          ctx.fillStyle = own > 0 ? "rgba(15, 23, 42, 0.72)" : "rgba(255, 255, 255, 0.88)";
+          ctx.fillRect(cx - sz / 2, cy - sz / 2, sz, sz);
+          if (own < 0) {
+            ctx.strokeStyle = "rgba(15, 23, 42, 0.38)";
+            ctx.lineWidth = 1;
+            ctx.strokeRect(cx - sz / 2, cy - sz / 2, sz, sz);
+          }
+        }
+      }
+
+      // Collect PV coordinates so candidate bubbles don't bleed through hovered PV stones
+      const pvCovered = new Set();
+      if (aiHoverCand && Array.isArray(aiHoverCand.pv)) {
+        aiHoverCand.pv.forEach(([px, py]) => pvCovered.add(`${px},${py}`));
+      }
+
+      // 2. GO-RESULTS Style Candidate Bubbles on Board
+      if (aiShowCandidates && aiLiveCands.length > 0) {
+        const bubbleR = GRID_SIZE * 0.43;
+        aiLiveCands.slice(0, 6).forEach((cand, idx) => {
+          if (cand.x < 0 || cand.y < 0 || board[cand.y][cand.x] !== 0) return;
+          if (pvCovered.has(`${cand.x},${cand.y}`)) return;
+          const cx = MARGIN + cand.x * GRID_SIZE;
+          const cy = MARGIN + cand.y * GRID_SIZE;
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, bubbleR, 0, 2 * Math.PI);
+
+          if (idx === 0) {
+            ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
+            ctx.fill();
+            ctx.strokeStyle = "#38BDF8";
+            ctx.lineWidth = Math.max(2.4, GRID_SIZE * 0.075);
+            ctx.stroke();
+          } else {
+            const fillCol = cand.lossFromBest <= 0.8
+              ? "rgba(16, 185, 129, 0.88)"
+              : (cand.lossFromBest <= 2.2 ? "rgba(132, 204, 22, 0.86)" : "rgba(245, 158, 11, 0.86)");
+            ctx.fillStyle = fillCol;
+            ctx.fill();
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.88)";
+            ctx.lineWidth = Math.max(1.8, GRID_SIZE * 0.055);
+            ctx.stroke();
+          }
+
+          const winTxt = (cand.winPla * 100).toFixed(0) + "%";
+          const subTxt = idx === 0
+            ? (cand.plaLead >= 0 ? `+${cand.plaLead.toFixed(1)}` : cand.plaLead.toFixed(1))
+            : `-${cand.lossFromBest.toFixed(1)}`;
+
+          const mainFont = Math.max(9, Math.round(GRID_SIZE * 0.28));
+          const subFont = Math.max(8, Math.round(GRID_SIZE * 0.21));
+          ctx.fillStyle = idx === 0 ? "#FFFFFF" : "#0F172A";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.font = `800 ${mainFont}px sans-serif`;
+          ctx.fillText(winTxt, cx, cy - bubbleR * 0.22);
+          ctx.font = `700 ${subFont}px sans-serif`;
+          ctx.fillStyle = idx === 0 ? "#7DD3FC" : "rgba(15, 23, 42, 0.82)";
+          ctx.fillText(subTxt, cx, cy + bubbleR * 0.3);
+          ctx.restore();
+        });
+      }
+
+      // 3. Hover PV Variation Sequence Stones (1, 2, 3...) — crisp opaque stones with zero text overlap
+      if (aiHoverCand && Array.isArray(aiHoverCand.pv) && aiHoverCand.pv.length > 0) {
+        const startColor = nextTurnColor();
+        const r = GRID_SIZE * 0.43;
+        aiHoverCand.pv.forEach((step, idx) => {
+          const [px, py] = step;
+          if (px < 0 || py < 0 || px >= BOARD_SIZE || py >= BOARD_SIZE) return;
+          if (board[py][px] !== 0) return;
+          const stoneCol = (idx % 2 === 0) ? startColor : (startColor === 1 ? 2 : 1);
+          const cx = MARGIN + px * GRID_SIZE;
+          const cy = MARGIN + py * GRID_SIZE;
+          ctx.save();
+          ctx.shadowColor = "rgba(15, 23, 42, 0.28)";
+          ctx.shadowBlur = 5;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+          ctx.fillStyle = stoneCol === 1 ? "#1E293B" : "#FFFFFF";
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = idx === 0 ? "#F59E0B" : (stoneCol === 1 ? "#38BDF8" : "#0F172A");
+          ctx.lineWidth = Math.max(idx === 0 ? 2.6 : 1.8, GRID_SIZE * (idx === 0 ? 0.08 : 0.055));
+          ctx.stroke();
+
+          ctx.fillStyle = stoneCol === 1 ? "#FFFFFF" : "#0F172A";
+          ctx.font = `800 ${Math.max(11, Math.round(GRID_SIZE * 0.38))}px sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(String(idx + 1), cx, cy + 1);
+          ctx.restore();
+        });
+      }
+    }
+
+    async function toggleFullGameReview() {
+      if (isPuzzleMode) {
+        showToast(kt("aiPuzzleDisabled"));
+        return;
+      }
+      if (aiReviewRunning) {
+        aiReviewCancelToken++;
+        aiReviewRunning = false;
+        updateAiFullReviewBtnUI();
+        return;
+      }
+      if (moves.length < 2) {
+        showToast(kt("aiFullReviewNeedMoves"));
+        return;
+      }
+
+      if (!aiAnalysisOn) {
+        aiAnalysisOn = true;
+        updateAiStudioLabels();
+      }
+
+      const myToken = ++aiReviewCancelToken;
+      const mySession = gameSessionId;
+      aiReviewRunning = true;
+      aiReviewData = [];
+      const total = moves.length;
+      updateAiFullReviewBtnUI(0, total);
+
+      // Build incremental board snapshot from move 0 to total
+      let simBoard = Array.from({ length: BOARD_SIZE }, () => Array(BOARD_SIZE).fill(0));
+      sgfSetupB.forEach(([x, y]) => { if (x >= 0 && x < BOARD_SIZE && y >= 0 && y < BOARD_SIZE) simBoard[y][x] = 1; });
+      sgfSetupW.forEach(([x, y]) => { if (x >= 0 && x < BOARD_SIZE && y >= 0 && y < BOARD_SIZE) simBoard[y][x] = 2; });
+      let simKo = null;
+      const histSoFar = [];
+
+      let prevRes = await computePositionAnalysis(histSoFar.slice(), simBoard, simKo, 1, 'mini', 0, null);
+      if (myToken !== aiReviewCancelToken || mySession !== gameSessionId) return;
+
+      for (let m = 1; m <= total; m++) {
+        if (myToken !== aiReviewCancelToken || mySession !== gameSessionId) return;
+        const mv = moves[m - 1];
+        const prevMv = m > 1 ? moves[m - 2] : null;
+        const mover = mv.c;
+        const nextTurn = mover === 1 ? 2 : 1;
+
+        // In tactical mode, evaluate played move's heuristic gap vs best move on pre-move board
+        let tacticalMoveLoss = null;
+        if (prevRes.source === 'tactical' && mv.x >= 0 && mv.y >= 0) {
+          const playedScoreObj = scoreHeuristicMoveOnBoard(simBoard, simKo, mv.x, mv.y, mover, 5, m - 1, prevMv);
+          const top1Cand = (prevRes.candidates && prevRes.candidates[0]) ? prevRes.candidates[0] : null;
+          const bestScoreObj = top1Cand
+            ? scoreHeuristicMoveOnBoard(simBoard, simKo, top1Cand.x, top1Cand.y, mover, 5, m - 1, prevMv)
+            : null;
+          if (bestScoreObj) {
+            const playedRaw = playedScoreObj ? playedScoreObj.rawScore : -18;
+            const rawDiff = Math.max(0, bestScoreObj.rawScore - playedRaw);
+            tacticalMoveLoss = Math.min(14, rawDiff * 0.24);
+          }
+        }
+
+        if (mv.x >= 0 && mv.y >= 0) {
+          const sim = simulateMove(mv.x, mv.y, mover, simBoard, simKo);
+          if (sim.legal) {
+            simBoard = sim.tempBoard;
+            simKo = sim.nextKo;
+          }
+          histSoFar.push({ c: mover, p: mv.y * BOARD_SIZE + mv.x });
+        } else {
+          simKo = null;
+          histSoFar.push({ c: mover, p: -1 });
+        }
+
+        const curRes = await computePositionAnalysis(histSoFar.slice(), simBoard, simKo, nextTurn, 'mini', m, mv);
+        if (myToken !== aiReviewCancelToken || mySession !== gameSessionId) return;
+
+        const prevCands = prevRes.candidates || [];
+        const top1 = prevCands[0] || null;
+        const top1Match = Boolean(top1 && mv.x === top1.x && mv.y === top1.y);
+        const top5Match = Boolean(prevCands.slice(0, 5).some(c => c.x === mv.x && c.y === mv.y));
+
+        let rawLoss = mover === 1 ? (prevRes.leadB - curRes.leadB) : (curRes.leadB - prevRes.leadB);
+        if (tacticalMoveLoss !== null) {
+          rawLoss = Math.max(rawLoss, tacticalMoveLoss);
+        }
+        if (top1Match) rawLoss = 0;
+        const loss = Math.round(Math.max(0, Math.min(25, rawLoss)) * 10) / 10;
+
+        aiReviewData.push({
+          moveIdx: m,
+          mover,
+          coord: coordToLabel(mv.x, mv.y),
+          winB: curRes.winB,
+          leadB: curRes.leadB,
+          top1Match,
+          top5Match,
+          loss,
+          bestCoord: top1 ? top1.coord : "Pass"
+        });
+
+        prevRes = curRes;
+        updateAiFullReviewBtnUI(m, total);
+        renderAiReviewStats();
+        renderAiWinrateGraph();
+        renderAiMistakesList();
+
+        // Yield to UI thread so page remains smooth
+        await new Promise(r => setTimeout(r, 10));
+      }
+
+      if (myToken === aiReviewCancelToken && mySession === gameSessionId) {
+        aiReviewRunning = false;
+        updateAiFullReviewBtnUI();
+        renderAiLiveCommentary();
+        showToast(kt("aiFullReviewDone"));
+      }
+    }
+
+    function computeGradeFromAvgLoss(avgLoss) {
+      if (avgLoss < 0.8) return { grade: "S", bg: "#FEF3C7", color: "#B45309" };
+      if (avgLoss < 1.6) return { grade: "A+", bg: "#DCFCE7", color: "#15803D" };
+      if (avgLoss < 2.6) return { grade: "A", bg: "#E0F2FE", color: "#0369A1" };
+      if (avgLoss < 4.5) return { grade: "B", bg: "#FFEDD5", color: "#C2410C" };
+      return { grade: "C", bg: "#FEE2E2", color: "#B91C1C" };
+    }
+
+    function renderAiReviewStats() {
+      const resetSide = (prefix) => {
+        ['Top1', 'Top5', 'Blunder', 'AvgLoss'].forEach(k => {
+          const el = document.getElementById(`stat${prefix}${k}`);
+          if (el) el.innerText = "—";
+        });
+        const gEl = document.getElementById(`stat${prefix}Grade`);
+        if (gEl) {
+          gEl.innerText = "—";
+          gEl.style.background = "#FEF3C7";
+          gEl.style.color = "#B45309";
+        }
+      };
+
+      const renderSide = (color, prefix) => {
+        const list = aiReviewData.filter(d => d.mover === color);
+        if (!list.length) {
+          resetSide(prefix);
+          return;
+        }
+        const n = list.length;
+        const top1Pct = Math.round((list.filter(d => d.top1Match).length / n) * 100);
+        const top5Pct = Math.round((list.filter(d => d.top5Match).length / n) * 100);
+        const blunders = list.filter(d => d.loss >= 3.5).length;
+        const avgLoss = list.reduce((s, d) => s + d.loss, 0) / n;
+        const gm = computeGradeFromAvgLoss(avgLoss);
+
+        const setEl = (id, val) => { const e = document.getElementById(id); if (e) e.innerText = val; };
+        setEl(`stat${prefix}Top1`, `${top1Pct}%`);
+        setEl(`stat${prefix}Top5`, `${top5Pct}%`);
+        setEl(`stat${prefix}Blunder`, String(blunders));
+        setEl(`stat${prefix}AvgLoss`, `-${avgLoss.toFixed(1)}`);
+        const gEl = document.getElementById(`stat${prefix}Grade`);
+        if (gEl) {
+          gEl.innerText = gm.grade;
+          gEl.style.background = gm.bg;
+          gEl.style.color = gm.color;
+        }
+      };
+
+      renderSide(1, 'B');
+      renderSide(2, 'W');
+    }
+
+    function renderAiWinrateGraph() {
+      const svg = document.getElementById('aiWinrateSvg');
+      if (!svg) return;
+      const W = 320, H = 112, padL = 8, padR = 8, padT = 8, padB = 8;
+      const innerW = W - padL - padR;
+      const innerH = H - padT - padB;
+      const midY = padT + innerH / 2;
+
+      let html = `
+        <defs>
+          <linearGradient id="aiWinGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#D97706" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="#D97706" stop-opacity="0.02"/>
+          </linearGradient>
+        </defs>
+        <line x1="${padL}" y1="${padT + innerH * 0.25}" x2="${W - padR}" y2="${padT + innerH * 0.25}" stroke="#E5E7EB" stroke-width="1"/>
+        <line x1="${padL}" y1="${midY}" x2="${W - padR}" y2="${midY}" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="4 3"/>
+        <line x1="${padL}" y1="${padT + innerH * 0.75}" x2="${W - padR}" y2="${padT + innerH * 0.75}" stroke="#E5E7EB" stroke-width="1"/>
+      `;
+
+      if (!aiReviewData.length) {
+        html += `<text x="${W / 2}" y="${midY + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#94A3B8">50% — ${currentLang === 'zh' ? '点击全盘分析生成胜率曲线' : 'Run Full-Game Review'}</text>`;
+        svg.innerHTML = html;
+        return;
+      }
+
+      const maxM = Math.max(1, aiReviewData.length);
+      const pts = [{ m: 0, winB: 0.5 }].concat(aiReviewData.map(d => ({ m: d.moveIdx, winB: d.winB, loss: d.loss })));
+      const toX = (m) => padL + (m / maxM) * innerW;
+      const toY = (w) => padT + (1 - Math.max(0.02, Math.min(0.98, w))) * innerH;
+
+      const lineCoords = pts.map(p => `${toX(p.m).toFixed(1)},${toY(p.winB).toFixed(1)}`).join(" ");
+      const areaCoords = `${toX(0).toFixed(1)},${(padT + innerH).toFixed(1)} ${lineCoords} ${toX(pts[pts.length - 1].m).toFixed(1)},${(padT + innerH).toFixed(1)}`;
+
+      html += `<polygon points="${areaCoords}" fill="url(#aiWinGrad)"/>`;
+      html += `<polyline points="${lineCoords}" fill="none" stroke="#0F172A" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+
+      // Blunder red dots
+      aiReviewData.forEach(d => {
+        if (d.loss >= 3.5) {
+          html += `<circle cx="${toX(d.moveIdx).toFixed(1)}" cy="${toY(d.winB).toFixed(1)}" r="3.4" fill="#DC2626" stroke="#FFFFFF" stroke-width="1"/>`;
+        }
+      });
+
+      // Current move cursor
+      const clampedM = Math.min(curMove, maxM);
+      const curPt = pts[clampedM] || pts[pts.length - 1];
+      const cx = toX(curPt.m).toFixed(1);
+      const cy = toY(curPt.winB).toFixed(1);
+      html += `<line x1="${cx}" y1="${padT}" x2="${cx}" y2="${padT + innerH}" stroke="#D97706" stroke-width="1.4" stroke-dasharray="2 2"/>`;
+      html += `<circle cx="${cx}" cy="${cy}" r="4.5" fill="#D97706" stroke="#FFFFFF" stroke-width="1.6"/>`;
+
+      svg.innerHTML = html;
+    }
+
+    function onWinrateGraphClick(e) {
+      if (!aiReviewData.length) return;
+      const svg = document.getElementById('aiWinrateSvg');
+      if (!svg) return;
+      const rect = svg.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const targetIdx = Math.round(ratio * aiReviewData.length);
+      if (isAnimating) stopAutoPlay();
+      hidePassNotice();
+      rebuildBoardToMove(targetIdx);
+    }
+
+    function renderAiMistakesList() {
+      const box = document.getElementById('aiMistakesList');
+      if (!box) return;
+      box.innerHTML = "";
+
+      if (!aiReviewData.length) {
+        const span = document.createElement('span');
+        span.style.cssText = "font-size:0.75rem;color:var(--text-muted);font-weight:600;";
+        span.innerText = kt("aiNoMistakes");
+        box.appendChild(span);
+        return;
+      }
+
+      const mistakes = aiReviewData
+        .filter(d => d.loss >= 2.0)
+        .sort((a, b) => b.loss - a.loss)
+        .slice(0, 5);
+
+      if (!mistakes.length) {
+        const span = document.createElement('span');
+        span.style.cssText = "font-size:0.76rem;color:#15803D;font-weight:700;";
+        span.innerText = kt("aiMistakeClean");
+        box.appendChild(span);
+        return;
+      }
+
+      mistakes.forEach(m => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ai-mistake-chip';
+        const icon = m.mover === 1 ? "⚫" : "⚪";
+        btn.innerText = `${icon} #${m.moveIdx} ${m.coord} (-${m.loss.toFixed(1)})`;
+        btn.onclick = () => {
+          if (isAnimating) stopAutoPlay();
+          hidePassNotice();
+          rebuildBoardToMove(m.moveIdx);
+        };
+        box.appendChild(btn);
+      });
+    }
+
     function sanitizeSgfField(str) {
       return String(str || "").replace(/[\[\]\\]/g, " ").trim();
     }
@@ -7531,6 +9173,7 @@
       updateMarkBtnUI();
       updateZoomBtnUI();
       updateSetupDrawerUI();
+      updateAiStudioLabels();
       updateNavTooltips();
       resizeBoardCanvas();
       applyUrlPlayParams();
