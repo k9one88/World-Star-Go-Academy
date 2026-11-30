@@ -1362,46 +1362,75 @@
       line-height: 1.45;
     }
 
-    /* ================= GO-RESULTS Inspired AI Analysis Studio ================= */
-    .right-panel-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      background: var(--bg-warm);
-      padding: 4px;
-      border-radius: 14px;
-      border: 1px solid var(--border-soft);
-      margin-bottom: 14px;
+    /* ================= Standalone GO-RESULTS AI Review Studio ================= */
+    .ai-studio-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-soft);
     }
 
-    .right-tab-btn {
+    .ai-mini-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-warm);
+      border: 1px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 3px;
+      flex-wrap: wrap;
+    }
+
+    .ai-mini-pill {
       border: none;
       background: transparent;
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 0.88rem;
-      font-weight: 800;
       color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
       cursor: pointer;
       font-family: inherit;
-      transition: all 0.18s ease;
+      transition: all 0.15s ease;
     }
 
-    .right-tab-btn.active {
-      background: #FFFFFF;
+    .ai-mini-pill:hover {
       color: var(--text-main);
-      box-shadow: 0 2px 8px rgba(44, 34, 30, 0.08);
+    }
+
+    .ai-mini-pill.active {
+      background: var(--accent-amber);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(217, 119, 6, 0.25);
+    }
+
+    .ai-sgf-card {
+      background: #FFFBF5;
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .ai-sgf-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .ai-sgf-actions .btn-action {
+      padding: 7px 12px;
+      font-size: 0.82rem;
     }
 
     .ai-studio-wrap {
       display: flex;
       flex-direction: column;
       gap: 12px;
-    }
-
-    .ai-studio-wrap[hidden],
-    .sgf-panel-wrap[hidden] {
-      display: none !important;
     }
 
     .ai-hero-card {
@@ -2259,8 +2288,9 @@
       .view-tab-btn {
         flex: 1;
         justify-content: center;
-        padding: 8px 10px;
-        font-size: 0.85rem;
+        padding: 7px 6px;
+        font-size: 0.78rem;
+        gap: 4px;
       }
       .gallery-grid,
       .form-row-2,
@@ -2371,6 +2401,9 @@
         </button>
         <button type="button" class="view-tab-btn" id="tab-kifu" onclick="switchMainView('kifu')" data-i18n="tab_kifu">
           ⚫⚪ Go Board & AI
+        </button>
+        <button type="button" class="view-tab-btn" id="tab-ai" onclick="switchMainView('ai')" data-i18n="tab_ai">
+          🔬 AI Review
         </button>
       </div>
 
@@ -2930,9 +2963,8 @@
                 ⚙️ 9×9 · 2-Player · Komi 7.5 ▾
               </button>
 
-              <!-- Top Right Controls: AI Analysis + Stone Faces + Lock Screen + Enlarge Board + Sound -->
+              <!-- Top Right Controls: Stone Faces + Lock Screen + Enlarge Board + Sound -->
               <div class="top-ctrl-btns">
-                <button type="button" id="aiAnalysisToggleBtn" class="snd-toggle-btn" onclick="toggleAiAnalysisMode()" aria-pressed="false">🔬 AI Analysis</button>
                 <button type="button" id="faceToggleBtn" class="snd-toggle-btn zoom-active" onclick="toggleStoneFaces()">😊 Faces: ON</button>
                 <button type="button" id="lockScrollBtn" class="snd-toggle-btn" onclick="toggleScrollLock()" aria-pressed="false">🔓 Lock Screen</button>
                 <button type="button" id="zoomBoardBtn" class="snd-toggle-btn" onclick="toggleBoardZoom()">🔍 Enlarge Board</button>
@@ -3025,71 +3057,76 @@
               </div>
             </div>
 
-            <!-- Scoreboard -->
-            <div class="score-box">
-              <div class="score-side" id="player-black">
-                <div class="score-stone black"></div>
-                <div class="score-meta">
-                  <div class="score-name" id="dispPB">Black</div>
-                  <div class="score-caps"><span data-i18n="lbl_caps">Captures</span>: <span id="capB">0</span></div>
-                </div>
-              </div>
-
-              <div class="score-center">
-                <div class="move-badge"><span id="curMoveNum">0</span> / <span id="totMoveNum">0</span></div>
-                <div class="move-status-text" id="moveInfo">⚫ Black to play</div>
-              </div>
-
-              <div class="score-side right inactive" id="player-white">
-                <div class="score-meta" style="text-align: right;">
-                  <div class="score-name" id="dispPW">White</div>
-                  <div class="score-caps"><span data-i18n="lbl_caps">Captures</span>: <span id="capW">0</span></div>
-                </div>
-                <div class="score-stone white"></div>
-              </div>
-            </div>
-
-            <!-- Board Canvas & Pass Overlay -->
-            <div class="board-wrapper">
-              <canvas id="goBoard" width="660" height="660"></canvas>
-
-              <!-- Pass / Game Over Notice Card -->
-              <div id="boardPassNotice" class="board-pass-notice" hidden>
-                <div class="pass-notice-card">
-                  <div class="pass-notice-icon" id="passNoticeIcon">⏸️</div>
-                  <div class="pass-notice-title" id="passNoticeTitle">🤖 Computer AI Passed!</div>
-                  <div class="pass-notice-desc" id="passNoticeDesc">
-                    The AI thinks the game is finished. If you agree there are no more useful moves, click below to Pass and see the final score; otherwise, just keep playing on the board!
+            <!-- Shared Board Canvas Host (mounted in #kifuBoardSlot during Play, moved to #aiBoardSlot in AI Review Studio) -->
+            <div id="kifuBoardSlot">
+              <div id="boardCanvasHost">
+                <!-- Scoreboard -->
+                <div class="score-box">
+                  <div class="score-side" id="player-black">
+                    <div class="score-stone black"></div>
+                    <div class="score-meta">
+                      <div class="score-name" id="dispPB">Black</div>
+                      <div class="score-caps"><span data-i18n="lbl_caps">Captures</span>: <span id="capB">0</span></div>
+                    </div>
                   </div>
-                  <div class="pass-notice-actions" id="passNoticeActions">
-                    <button type="button" class="pass-btn-primary" id="passConfirmEndBtn" onclick="passTurn(false)">
-                      ⏭️ Pass Too (End Game & Count Score)
-                    </button>
-                    <button type="button" class="pass-btn-primary" id="passNewGameBtn" style="display: none;" onclick="startNewGame()">
-                      ✨ New Game / Play Again
-                    </button>
-                    <button type="button" class="pass-btn-secondary" id="passContinueBtn" onclick="onPassNoticeSecondaryClick()">
-                      👀 Keep Playing (Close Notice)
-                    </button>
+
+                  <div class="score-center">
+                    <div class="move-badge"><span id="curMoveNum">0</span> / <span id="totMoveNum">0</span></div>
+                    <div class="move-status-text" id="moveInfo">⚫ Black to play</div>
+                  </div>
+
+                  <div class="score-side right inactive" id="player-white">
+                    <div class="score-meta" style="text-align: right;">
+                      <div class="score-name" id="dispPW">White</div>
+                      <div class="score-caps"><span data-i18n="lbl_caps">Captures</span>: <span id="capW">0</span></div>
+                    </div>
+                    <div class="score-stone white"></div>
                   </div>
                 </div>
+
+                <!-- Board Canvas & Pass Overlay -->
+                <div class="board-wrapper">
+                  <canvas id="goBoard" width="660" height="660"></canvas>
+
+                  <!-- Pass / Game Over Notice Card -->
+                  <div id="boardPassNotice" class="board-pass-notice" hidden>
+                    <div class="pass-notice-card">
+                      <div class="pass-notice-icon" id="passNoticeIcon">⏸️</div>
+                      <div class="pass-notice-title" id="passNoticeTitle">🤖 Computer AI Passed!</div>
+                      <div class="pass-notice-desc" id="passNoticeDesc">
+                        The AI thinks the game is finished. If you agree there are no more useful moves, click below to Pass and see the final score; otherwise, just keep playing on the board!
+                      </div>
+                      <div class="pass-notice-actions" id="passNoticeActions">
+                        <button type="button" class="pass-btn-primary" id="passConfirmEndBtn" onclick="passTurn(false)">
+                          ⏭️ Pass Too (End Game & Count Score)
+                        </button>
+                        <button type="button" class="pass-btn-primary" id="passNewGameBtn" style="display: none;" onclick="startNewGame()">
+                          ✨ New Game / Play Again
+                        </button>
+                        <button type="button" class="pass-btn-secondary" id="passContinueBtn" onclick="onPassNoticeSecondaryClick()">
+                          👀 Keep Playing (Close Notice)
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Navigation Playbar -->
+                <div class="nav-playbar">
+                  <button type="button" class="nav-play-btn" id="navBtnFirst" title="First Move" onclick="navStep(-9999)">|&lt;</button>
+                  <button type="button" class="nav-play-btn" id="navBtnBack10" title="Back 10 Moves" onclick="navStep(-10)">&lt;&lt;</button>
+                  <button type="button" class="nav-play-btn" id="navBtnPrev" title="Previous Move" onclick="navStep(-1)">&lt;</button>
+                  <button type="button" class="nav-play-btn" id="navBtnNext" title="Next Move" onclick="navStep(1)">&gt;</button>
+                  <button type="button" class="nav-play-btn" id="navBtnFwd10" title="Forward 10 Moves" onclick="navStep(10)">&gt;&gt;</button>
+                  <button type="button" class="nav-play-btn" id="navBtnLast" title="Last Move" onclick="navStep(9999)">&gt;|</button>
+                  <button type="button" class="nav-play-btn mode-last" id="numToggleBtn" title="Toggle Move Markers" onclick="toggleMoveNums()">🎯 Last</button>
+                </div>
+
+                <!-- Move Slider -->
+                <div class="slider-row">
+                  <input type="range" id="moveSlider" min="0" max="0" value="0" aria-label="Move Slider" oninput="onSliderInput(this.value)">
+                </div>
               </div>
-            </div>
-
-            <!-- Navigation Playbar -->
-            <div class="nav-playbar">
-              <button type="button" class="nav-play-btn" id="navBtnFirst" title="First Move" onclick="navStep(-9999)">|&lt;</button>
-              <button type="button" class="nav-play-btn" id="navBtnBack10" title="Back 10 Moves" onclick="navStep(-10)">&lt;&lt;</button>
-              <button type="button" class="nav-play-btn" id="navBtnPrev" title="Previous Move" onclick="navStep(-1)">&lt;</button>
-              <button type="button" class="nav-play-btn" id="navBtnNext" title="Next Move" onclick="navStep(1)">&gt;</button>
-              <button type="button" class="nav-play-btn" id="navBtnFwd10" title="Forward 10 Moves" onclick="navStep(10)">&gt;&gt;</button>
-              <button type="button" class="nav-play-btn" id="navBtnLast" title="Last Move" onclick="navStep(9999)">&gt;|</button>
-              <button type="button" class="nav-play-btn mode-last" id="numToggleBtn" title="Toggle Move Markers" onclick="toggleMoveNums()">🎯 Last</button>
-            </div>
-
-            <!-- Move Slider -->
-            <div class="slider-row">
-              <input type="range" id="moveSlider" min="0" max="0" value="0" aria-label="Move Slider" oninput="onSliderInput(this.value)">
             </div>
 
             <!-- Action Buttons -->
@@ -3119,15 +3156,142 @@
             </div>
           </div>
 
-          <!-- Right Column: AI Analysis Studio (GO-RESULTS Style) + Game SGF & Coach -->
+          <!-- Right Column: Clean Game Details, SGF Record & Send to Coach -->
           <div class="kifu-panel" id="kifuRightPanel">
-            <div class="right-panel-tabs" role="tablist">
-              <button type="button" class="right-tab-btn" id="rightTabAi" onclick="switchRightPanelTab('ai')">🔬 AI Analysis</button>
-              <button type="button" class="right-tab-btn active" id="rightTabSgf" onclick="switchRightPanelTab('sgf')">📝 SGF &amp; Coach</button>
+            <h3 style="font-size: 1.25rem; margin-bottom: 14px;" data-i18n="kifu_right_title">📝 Game Details & SGF Record</h3>
+
+            <div class="meta-grid-2">
+              <div>
+                <label for="metaPB" style="font-size: 0.82rem; font-weight: 700; display: block; margin-bottom: 4px;" data-i18n="lbl_pb">⚫ Black Player Name</label>
+                <input type="text" id="metaPB" class="form-control" style="padding: 8px 12px; font-size: 0.88rem;" placeholder="e.g., Student Name" oninput="syncMetaNames()">
+              </div>
+              <div>
+                <label for="metaPW" style="font-size: 0.82rem; font-weight: 700; display: block; margin-bottom: 4px;" data-i18n="lbl_pw">⚪ White Player Name</label>
+                <input type="text" id="metaPW" class="form-control" style="padding: 8px 12px; font-size: 0.88rem;" placeholder="e.g., Opponent / AI" oninput="syncMetaNames()">
+              </div>
             </div>
 
-            <!-- Tab 1: GO-RESULTS Inspired AI Analysis Cockpit -->
-            <div id="aiAnalysisStudio" class="ai-studio-wrap" hidden>
+            <div class="form-group" style="margin-bottom: 14px;">
+              <label for="metaNotes" style="font-size: 0.82rem; font-weight: 700; display: block; margin-bottom: 4px;" data-i18n="lbl_kifu_notes">💭 Notes or Questions for Your Coach (e.g., Move #)</label>
+              <textarea id="metaNotes" class="form-control" style="height: 68px; padding: 8px 12px; font-size: 0.88rem; resize: vertical;" placeholder="e.g., I wasn't sure where to play at Move 15..."></textarea>
+            </div>
+
+            <label for="sgfInput" style="font-size: 0.82rem; font-weight: 700; display: block; margin-bottom: 6px;" data-i18n="lbl_sgf_box">📂 SGF Code (Upload .sgf file, auto-generate, or paste code)</label>
+            <textarea id="sgfInput" class="sgf-textarea" placeholder="(;GM[1]FF[4]SZ[9]...)"></textarea>
+
+            <!-- Hidden Local SGF File Input -->
+            <input type="file" id="sgfFileInput" accept=".sgf,.txt" style="display: none;" onchange="handleSgfFileUpload(event)">
+
+            <!-- SGF Action Buttons -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;">
+              <button type="button" class="btn-action" style="grid-column: 1 / -1; background: #FEF3C7; border-color: var(--accent-amber); color: #B45309;" onclick="document.getElementById('sgfFileInput').click()" data-i18n="btn_sgf_upload">📂 Upload .sgf File from Device</button>
+              <button type="button" class="btn-action" onclick="loadSgfFromBox()" data-i18n="btn_sgf_load">📥 Load SGF Text</button>
+              <button type="button" class="btn-action" id="btnAutoPlay" onclick="playSGF()" data-i18n="btn_sgf_play">▶️ Auto Replay</button>
+              <button type="button" class="btn-action" onclick="copySgfText()" data-i18n="btn_sgf_copy">📋 Copy SGF</button>
+              <button type="button" class="btn-action" onclick="downloadSgfFile()" data-i18n="btn_sgf_dl">💾 Download .sgf</button>
+              <button type="button" class="btn-action" id="openInAiStudioBtn" style="grid-column: 1 / -1; background: #EFF6FF; border-color: #93C5FD; color: #1D4ED8;" onclick="openCurrentGameInAiStudio()">🔬 Open SGF in AI Review Studio →</button>
+            </div>
+
+            <!-- Select Coach for Game Review -->
+            <div class="form-group" style="margin-bottom: 12px;">
+              <label for="kifuCoachSelect" style="font-size: 0.82rem; font-weight: 700; display: block; margin-bottom: 5px;" data-i18n="lbl_pick_coach">👨‍🏫 Select Coach for Game Review:</label>
+              <select id="kifuCoachSelect" class="form-control" style="padding: 9px 12px; font-size: 0.9rem; font-weight: 600;">
+                <option value="mengchun" data-i18n="opt_coach_mc">Coach Lim Meng Chun (016-954 1603)</option>
+                <option value="khaiyong" data-i18n="opt_coach_ky">Coach Cheng Khai Yong (012-200 9396)</option>
+                <option value="qingxiang" data-i18n="opt_coach_qx">Coach Cheng Qing Xiang (016-232 2768)</option>
+              </select>
+            </div>
+
+            <button type="button" class="btn" style="width: 100%; padding: 13px; font-size: 0.96rem;" onclick="sendKifuToTeacher()" data-i18n="btn_send_kifu">
+              💬 Send Game & Questions to Coach (WhatsApp)
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       View 3: Standalone AI Live Analysis & Full-Game Review Studio (GO-RESULTS Style)
+       ========================================================= -->
+  <main id="view-ai" class="app-view">
+    <section class="kifu-view-sec">
+      <div class="container kifu-container">
+        <div class="kifu-top-bar">
+          <div>
+            <span class="tag-badge" style="margin-bottom: 6px;">KATAGO AI REVIEW STUDIO · GO-RESULTS STYLE</span>
+            <h2 id="aiPageTitle" style="font-size: 1.65rem;">🔬 AI Live Analysis &amp; Full-Game Review Studio</h2>
+            <p id="aiPageSub" style="font-size: 0.92rem; color: var(--text-muted);">Paste SGF code after your game or upload a .sgf file for real-time KataGo move suggestions, winrate graph, accuracy grades, and variation exploration.</p>
+          </div>
+          <div class="kifu-top-actions">
+            <button type="button" class="btn btn-outline" id="aiBackToPlayBtn" onclick="switchMainView('kifu')">
+              ← Back to Go Board &amp; AI Play
+            </button>
+          </div>
+        </div>
+
+        <div class="kifu-app-grid" id="aiAppGrid">
+          <!-- Left Column: SGF Import + Board Size/Komi + Interactive Analysis Board -->
+          <div class="kifu-panel">
+            <!-- Top Bar: Size & Komi Quick Pills + Display Toggles -->
+            <div class="ai-studio-bar">
+              <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                <div class="ai-mini-pills" id="aiSizePills">
+                  <button type="button" class="ai-mini-pill" data-size="5" onclick="setAiReviewSize(5)">5×5</button>
+                  <button type="button" class="ai-mini-pill" data-size="7" onclick="setAiReviewSize(7)">7×7</button>
+                  <button type="button" class="ai-mini-pill active" data-size="9" onclick="setAiReviewSize(9)">9×9</button>
+                  <button type="button" class="ai-mini-pill" data-size="13" onclick="setAiReviewSize(13)">13×13</button>
+                  <button type="button" class="ai-mini-pill" data-size="19" onclick="setAiReviewSize(19)">19×19</button>
+                </div>
+                <div class="ai-mini-pills" id="aiKomiPills">
+                  <button type="button" class="ai-mini-pill" data-komi="0" onclick="setAiReviewKomi(0)">Komi 0</button>
+                  <button type="button" class="ai-mini-pill" data-komi="6.5" onclick="setAiReviewKomi(6.5)">6.5</button>
+                  <button type="button" class="ai-mini-pill active" data-komi="7.5" onclick="setAiReviewKomi(7.5)">7.5</button>
+                </div>
+              </div>
+              <div class="top-ctrl-btns">
+                <button type="button" id="aiFaceToggleBtn" class="snd-toggle-btn zoom-active" onclick="toggleStoneFaces()">😊 Faces: ON</button>
+                <button type="button" id="aiZoomBoardBtn" class="snd-toggle-btn" onclick="toggleBoardZoom()">🔍 Enlarge Board</button>
+                <button type="button" id="aiSndBtn" class="snd-toggle-btn" onclick="toggleSound()">🔊 Sound</button>
+              </div>
+            </div>
+
+            <!-- Dedicated SGF Paste & Upload Card -->
+            <div class="ai-sgf-card">
+              <label for="aiSgfInput" id="aiSgfLabel" style="font-size: 0.82rem; font-weight: 800; color: var(--text-main); display: block; margin-bottom: 6px;">
+                📂 Paste SGF Code to Review (Copy from Go Board or Upload .sgf)
+              </label>
+              <textarea id="aiSgfInput" class="sgf-textarea" style="height: 74px; margin-bottom: 8px;" placeholder="(;GM[1]FF[4]SZ[9]KM[7.5];B[ee];W[cc]...)"></textarea>
+              <input type="file" id="aiSgfFileInput" accept=".sgf,.txt" style="display: none;" onchange="handleAiSgfFileUpload(event)">
+              <div class="ai-sgf-actions">
+                <button type="button" class="setup-start-btn" id="aiLoadSgfBtn" style="padding: 7px 14px; font-size: 0.84rem;" onclick="loadAiSgfFromBox()">
+                  📥 Load SGF &amp; Analyze
+                </button>
+                <button type="button" class="btn-action" id="aiUploadSgfBtn" style="background: #FEF3C7; border-color: var(--accent-amber); color: #B45309;" onclick="document.getElementById('aiSgfFileInput').click()">
+                  📂 Upload .sgf
+                </button>
+                <button type="button" class="btn-action" id="aiImportPlayBtn" onclick="importSavedPlayGameIntoAi()">
+                  📋 Import Play Game
+                </button>
+                <button type="button" class="btn-action" id="aiClearBoardBtn" onclick="clearAiReviewBoard()">
+                  🧹 Clear
+                </button>
+              </div>
+            </div>
+
+            <!-- Board Slot (receives #boardCanvasHost when AI Review Studio is active) -->
+            <div id="aiBoardSlot"></div>
+
+            <!-- Compact Review Controls -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px;">
+              <button type="button" class="btn-action" id="aiUndoBtn" onclick="undoMove()">↩️ Undo Move</button>
+              <button type="button" class="btn-action" id="aiPassBtn" onclick="passTurn(false)">⏭️ Pass Turn</button>
+            </div>
+          </div>
+
+          <!-- Right Column: GO-RESULTS AI Analysis & Full-Game Review Cockpit -->
+          <div class="kifu-panel" id="aiRightPanel">
+            <div id="aiAnalysisStudio" class="ai-studio-wrap">
               <!-- Variation Exploration Banner -->
               <div id="aiVarBanner" class="ai-var-banner" hidden>
                 <span id="aiVarBannerText">🌿 Exploring Variation</span>
@@ -3180,7 +3344,7 @@
                   <span id="aiMoveQualityBadge"></span>
                 </div>
                 <div id="aiCommentaryBody" class="ai-commentary-body">
-                  Enable AI Analysis to view real-time move recommendations, winrate, and coaching commentary.
+                  Paste SGF code or place stones on the board to view real-time AI move recommendations, winrate, and coaching commentary.
                 </div>
               </div>
 
@@ -3226,56 +3390,6 @@
                 <svg id="aiWinrateSvg" class="ai-graph-svg" viewBox="0 0 320 112" preserveAspectRatio="none" onclick="onWinrateGraphClick(event)"></svg>
                 <div id="aiMistakesList" class="ai-mistakes-list"></div>
               </div>
-            </div>
-
-            <!-- Tab 2: Existing Game Details, SGF I/O & Send to Coach -->
-            <div id="sgfPanelWrap" class="sgf-panel-wrap">
-            <h3 style="font-size: 1.25rem; margin-bottom: 14px;" data-i18n="kifu_right_title">📝 Game Details & SGF Record</h3>
-            
-            <div class="meta-grid-2">
-              <div>
-                <label for="metaPB" style="font-size: 0.82rem; font-weight: 700; display: block; margin-bottom: 4px;" data-i18n="lbl_pb">⚫ Black Player Name</label>
-                <input type="text" id="metaPB" class="form-control" style="padding: 8px 12px; font-size: 0.88rem;" placeholder="e.g., Student Name" oninput="syncMetaNames()">
-              </div>
-              <div>
-                <label for="metaPW" style="font-size: 0.82rem; font-weight: 700; display: block; margin-bottom: 4px;" data-i18n="lbl_pw">⚪ White Player Name</label>
-                <input type="text" id="metaPW" class="form-control" style="padding: 8px 12px; font-size: 0.88rem;" placeholder="e.g., Opponent / AI" oninput="syncMetaNames()">
-              </div>
-            </div>
-
-            <div class="form-group" style="margin-bottom: 14px;">
-              <label for="metaNotes" style="font-size: 0.82rem; font-weight: 700; display: block; margin-bottom: 4px;" data-i18n="lbl_kifu_notes">💭 Notes or Questions for Your Coach (e.g., Move #)</label>
-              <textarea id="metaNotes" class="form-control" style="height: 68px; padding: 8px 12px; font-size: 0.88rem; resize: vertical;" placeholder="e.g., I wasn't sure where to play at Move 15..."></textarea>
-            </div>
-
-            <label for="sgfInput" style="font-size: 0.82rem; font-weight: 700; display: block; margin-bottom: 6px;" data-i18n="lbl_sgf_box">📂 SGF Code (Upload .sgf file, auto-generate, or paste code)</label>
-            <textarea id="sgfInput" class="sgf-textarea" placeholder="(;GM[1]FF[4]SZ[9]...)"></textarea>
-
-            <!-- Hidden Local SGF File Input -->
-            <input type="file" id="sgfFileInput" accept=".sgf,.txt" style="display: none;" onchange="handleSgfFileUpload(event)">
-
-            <!-- SGF Action Buttons -->
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;">
-              <button type="button" class="btn-action" style="grid-column: 1 / -1; background: #FEF3C7; border-color: var(--accent-amber); color: #B45309;" onclick="document.getElementById('sgfFileInput').click()" data-i18n="btn_sgf_upload">📂 Upload .sgf File from Device</button>
-              <button type="button" class="btn-action" onclick="loadSgfFromBox()" data-i18n="btn_sgf_load">📥 Load SGF Text</button>
-              <button type="button" class="btn-action" id="btnAutoPlay" onclick="playSGF()" data-i18n="btn_sgf_play">▶️ Auto Replay</button>
-              <button type="button" class="btn-action" onclick="copySgfText()" data-i18n="btn_sgf_copy">📋 Copy SGF</button>
-              <button type="button" class="btn-action" onclick="downloadSgfFile()" data-i18n="btn_sgf_dl">💾 Download .sgf</button>
-            </div>
-
-            <!-- Select Coach for Game Review -->
-            <div class="form-group" style="margin-bottom: 12px;">
-              <label for="kifuCoachSelect" style="font-size: 0.82rem; font-weight: 700; display: block; margin-bottom: 5px;" data-i18n="lbl_pick_coach">👨‍🏫 Select Coach for Game Review:</label>
-              <select id="kifuCoachSelect" class="form-control" style="padding: 9px 12px; font-size: 0.9rem; font-weight: 600;">
-                <option value="mengchun" data-i18n="opt_coach_mc">Coach Lim Meng Chun (016-954 1603)</option>
-                <option value="khaiyong" data-i18n="opt_coach_ky">Coach Cheng Khai Yong (012-200 9396)</option>
-                <option value="qingxiang" data-i18n="opt_coach_qx">Coach Cheng Qing Xiang (016-232 2768)</option>
-              </select>
-            </div>
-
-            <button type="button" class="btn" style="width: 100%; padding: 13px; font-size: 0.96rem;" onclick="sendKifuToTeacher()" data-i18n="btn_send_kifu">
-              💬 Send Game & Questions to Coach (WhatsApp)
-            </button>
             </div>
           </div>
         </div>
@@ -3392,29 +3506,33 @@
       currentView = viewName;
       const homeEl = document.getElementById('view-home');
       const kifuEl = document.getElementById('view-kifu');
+      const aiEl = document.getElementById('view-ai');
       const tabHome = document.getElementById('tab-home');
       const tabKifu = document.getElementById('tab-kifu');
+      const tabAi = document.getElementById('tab-ai');
       const subNav = document.getElementById('home-sub-nav');
 
       if (typeof stopAutoPlay === 'function') stopAutoPlay();
+      if (viewName !== 'kifu' && typeof setScrollLock === 'function') setScrollLock(false, true);
 
-      if (viewName === 'kifu') {
-        homeEl.classList.remove('active-view');
-        kifuEl.classList.add('active-view');
-        tabHome.classList.remove('active');
-        tabKifu.classList.add('active');
-        if (subNav) subNav.style.display = 'none';
+      if (homeEl) homeEl.classList.toggle('active-view', viewName === 'home');
+      if (kifuEl) kifuEl.classList.toggle('active-view', viewName === 'kifu');
+      if (aiEl) aiEl.classList.toggle('active-view', viewName === 'ai');
+      if (tabHome) tabHome.classList.toggle('active', viewName === 'home');
+      if (tabKifu) tabKifu.classList.toggle('active', viewName === 'kifu');
+      if (tabAi) tabAi.classList.toggle('active', viewName === 'ai');
+
+      if (subNav) subNav.style.display = (viewName === 'home') ? '' : 'none';
+
+      if (viewName === 'kifu' || viewName === 'ai') {
+        if (typeof mountBoardWorkspace === 'function') {
+          mountBoardWorkspace(viewName);
+        }
         window.scrollTo({ top: 0, behavior: 'smooth' });
         if (typeof resizeBoardCanvas === 'function') {
           setTimeout(resizeBoardCanvas, 40);
         }
       } else {
-        if (typeof setScrollLock === 'function') setScrollLock(false, true);
-        kifuEl.classList.remove('active-view');
-        homeEl.classList.add('active-view');
-        tabKifu.classList.remove('active');
-        tabHome.classList.add('active');
-        if (subNav) subNav.style.display = '';
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     }
@@ -3424,6 +3542,7 @@
         nav_sub: "Setapak · Puchong",
         tab_home: "🏫 Programs & Trial",
         tab_kifu: "⚫⚪ Go Board & AI",
+        tab_ai: "🔬 AI Review",
         back_home_btn: "← Back to Programs & Trial Booking",
         lbl_size: "Board",
         lbl_mode: "Mode",
@@ -3617,6 +3736,7 @@
         nav_sub: "文良港 · 蒲种",
         tab_home: "🏫 课程与试课",
         tab_kifu: "⚫⚪ 棋盘与 AI 对弈",
+        tab_ai: "🔬 AI 复盘分析台",
         back_home_btn: "← 返回课程介绍与试课预约",
         lbl_size: "棋盘",
         lbl_mode: "模式",
@@ -4003,6 +4123,11 @@
     let aiReviewRunning = false;
     let aiReviewCancelToken = 0;
     let aiMainLineBackup = null;
+    let activeBoardWorkspace = 'kifu'; // 'kifu' | 'ai'
+    let savedPlayWorkspace = null;
+    let savedAiWorkspace = null;
+    let aiReviewPB = "";
+    let aiReviewPW = "";
 
     // Cute Capture Pop & Sparkle Animation Engine + Punigo Squishy Drop & Illegal Flash
     let captureAnims = [];
@@ -4425,7 +4550,21 @@
         qGood: "✅ Solid",
         qInacc: "⚠️ Slight Loss",
         qMistake: "🟠 Mistake",
-        qBlunder: "🔴 Blunder"
+        qBlunder: "🔴 Blunder",
+        aiPageTitle: "🔬 AI Live Analysis & Full-Game Review Studio",
+        aiPageSub: "Paste SGF code after your game or upload a .sgf file for real-time KataGo move suggestions, winrate graph, accuracy grades, and variation exploration.",
+        aiBackToPlayBtn: "← Back to Go Board & AI Play",
+        aiSgfLabel: "📂 Paste SGF Code to Review (Copy from Go Board or Upload .sgf)",
+        aiLoadSgfBtn: "📥 Load SGF & Analyze",
+        aiUploadSgfBtn: "📂 Upload .sgf",
+        aiImportPlayBtn: "📋 Import Play Game",
+        aiClearBoardBtn: "🧹 Clear",
+        aiUndoBtn: "↩️ Undo Move",
+        aiPassBtn: "⏭️ Pass Turn",
+        openInAiStudioBtn: "🔬 Open SGF in AI Review Studio →",
+        aiImportEmptyToast: "No game moves found on the Play board yet — paste SGF code or place stones directly!",
+        aiClearedToast: "🧹 Review board cleared!",
+        aiSentToStudioToast: "🔬 Loaded your game into AI Review Studio!"
       },
       zh: {
         sndOn: "🔊 音效",
@@ -4588,7 +4727,21 @@
         qGood: "✅ 好棋",
         qInacc: "⚠️ 缓手",
         qMistake: "🟠 问题手",
-        qBlunder: "🔴 大恶手"
+        qBlunder: "🔴 大恶手",
+        aiPageTitle: "🔬 AI 实时分析与全盘复盘工作台",
+        aiPageSub: "对弈结束后可复制 SGF 代码粘贴至此（或上传 .sgf 文件），实时查看 KataGo 选点、胜率走势图、黑白失误评级与自由变化图。",
+        aiBackToPlayBtn: "← 返回棋盘与 AI 对弈",
+        aiSgfLabel: "📂 粘贴 SGF 棋谱代码（可将对弈后的 SGF 粘贴至此复盘）",
+        aiLoadSgfBtn: "📥 载入 SGF 复盘",
+        aiUploadSgfBtn: "📂 上传 .sgf",
+        aiImportPlayBtn: "📋 导入当前对局",
+        aiClearBoardBtn: "🧹 清空棋盘",
+        aiUndoBtn: "↩️ 悔棋",
+        aiPassBtn: "⏭️ 虚手 (Pass)",
+        openInAiStudioBtn: "🔬 一键带入 AI 复盘分析台 →",
+        aiImportEmptyToast: "对弈页暂时还没有棋谱，可直接粘贴 SGF 代码或在棋盘落子分析！",
+        aiClearedToast: "🧹 已清空复盘棋盘！",
+        aiSentToStudioToast: "🔬 已将当前对局载入 AI 复盘分析台！"
       }
     };
 
@@ -4603,10 +4756,12 @@
     }
 
     function updateFaceBtnUI() {
-      const btn = document.getElementById('faceToggleBtn');
-      if (!btn) return;
-      btn.innerText = showStoneFaces ? kt("faceOn") : kt("faceOff");
-      btn.classList.toggle('zoom-active', showStoneFaces);
+      ['faceToggleBtn', 'aiFaceToggleBtn'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        btn.innerText = showStoneFaces ? kt("faceOn") : kt("faceOff");
+        btn.classList.toggle('zoom-active', showStoneFaces);
+      });
     }
 
     function toggleStoneFaces() {
@@ -4617,18 +4772,20 @@
     }
 
     function updateZoomBtnUI() {
-      const btn = document.getElementById('zoomBoardBtn');
-      if (!btn) return;
-      btn.innerText = isBoardZoomed ? kt("zoomOutBtn") : kt("zoomInBtn");
-      btn.classList.toggle('zoom-active', isBoardZoomed);
+      ['zoomBoardBtn', 'aiZoomBoardBtn'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        btn.innerText = isBoardZoomed ? kt("zoomOutBtn") : kt("zoomInBtn");
+        btn.classList.toggle('zoom-active', isBoardZoomed);
+      });
     }
 
     function toggleBoardZoom() {
       isBoardZoomed = !isBoardZoomed;
-      const gridEl = document.getElementById('kifuAppGrid');
-      if (gridEl) {
-        gridEl.classList.toggle('board-zoomed', isBoardZoomed);
-      }
+      ['kifuAppGrid', 'aiAppGrid'].forEach(id => {
+        const gridEl = document.getElementById(id);
+        if (gridEl) gridEl.classList.toggle('board-zoomed', isBoardZoomed);
+      });
       updateZoomBtnUI();
       setTimeout(() => {
         resizeBoardCanvas();
@@ -4919,6 +5076,10 @@
 
     function applyUrlPlayParams() {
       const params = new URLSearchParams(window.location.search);
+      if (params.get("view") === "ai") {
+        switchMainView('ai');
+        return;
+      }
       const hasPlayParams = params.has("size") || params.has("mode") || params.has("lv") || params.has("r") || params.has("c") || params.has("km") || params.get("view") === "kifu";
       if (!hasPlayParams) return;
 
@@ -4975,7 +5136,7 @@
           closeRulesModal();
           return;
         }
-        if (currentView === 'kifu') {
+        if (currentView === 'kifu' || currentView === 'ai') {
           if (isScrollLocked) {
             setScrollLock(false, false);
           } else if (isBoardZoomed) {
@@ -5095,8 +5256,10 @@
     }
 
     function refreshKifuLanguageUI() {
-      const sndBtn = document.getElementById('sndBtn');
-      if (sndBtn) sndBtn.innerText = soundOn ? kt("sndOn") : kt("sndOff");
+      ['sndBtn', 'aiSndBtn'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerText = soundOn ? kt("sndOn") : kt("sndOff");
+      });
       const pzPrev = document.getElementById('pzPrevBtn');
       const pzHint = document.getElementById('pzHintBtn');
       const pzNext = document.getElementById('pzNextBtn');
@@ -5197,7 +5360,10 @@
     }
     function toggleSound() {
       soundOn = !soundOn;
-      document.getElementById('sndBtn').innerText = soundOn ? kt("sndOn") : kt("sndOff");
+      ['sndBtn', 'aiSndBtn'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerText = soundOn ? kt("sndOn") : kt("sndOff");
+      });
       if (soundOn) soundPut();
     }
 
@@ -6115,6 +6281,12 @@
     }
 
     function syncMetaNames() {
+      if (activeBoardWorkspace === 'ai') {
+        document.getElementById('dispPB').innerText = aiReviewPB || kt("blackDefault");
+        document.getElementById('dispPW').innerText = aiReviewPW || kt("whiteDefault");
+        exportSgfToBox();
+        return;
+      }
       const pb = document.getElementById('metaPB').value.trim();
       const pw = document.getElementById('metaPW').value.trim();
       document.getElementById('dispPB').innerText = pb || (vsAI && aiColor === 1 ? getAIName(aiLevel) : kt("blackDefault"));
@@ -7848,14 +8020,17 @@
         if (el) el.innerText = text;
       };
 
-      const toggleBtn = document.getElementById('aiAnalysisToggleBtn');
-      if (toggleBtn) {
-        toggleBtn.innerText = aiAnalysisOn ? kt("aiToggleBtnOn") : kt("aiToggleBtn");
-        toggleBtn.classList.toggle('zoom-active', aiAnalysisOn);
-      }
-
-      setTxt('rightTabAi', kt("tabAi"));
-      setTxt('rightTabSgf', kt("tabSgf"));
+      setTxt('aiPageTitle', kt("aiPageTitle"));
+      setTxt('aiPageSub', kt("aiPageSub"));
+      setTxt('aiBackToPlayBtn', kt("aiBackToPlayBtn"));
+      setTxt('aiSgfLabel', kt("aiSgfLabel"));
+      setTxt('aiLoadSgfBtn', kt("aiLoadSgfBtn"));
+      setTxt('aiUploadSgfBtn', kt("aiUploadSgfBtn"));
+      setTxt('aiImportPlayBtn', kt("aiImportPlayBtn"));
+      setTxt('aiClearBoardBtn', kt("aiClearBoardBtn"));
+      setTxt('aiUndoBtn', kt("aiUndoBtn"));
+      setTxt('aiPassBtn', kt("aiPassBtn"));
+      setTxt('openInAiStudioBtn', kt("openInAiStudioBtn"));
       setTxt('aiVarReturnBtn', kt("aiVarReturn"));
 
       const candBtn = document.getElementById('aiCandOverlayBtn');
@@ -7884,6 +8059,7 @@
       setTxt('aiGraphMoveTag', kt("aiMoveTag").replace("{n}", curMove));
       setTxt('aiKomiMetaTxt', `${kt("summaryKomi")} ${GAME_KOMI}`);
 
+      updateAiBoardPillsUI();
       updateAiVarBannerUI();
       updateAiFullReviewBtnUI();
 
@@ -7893,48 +8069,256 @@
       } else {
         setTxt('aiEngineStatus', kt("aiStatusReady"));
         setTxt('aiScoreBig', kt("aiEven"));
-        setTxt('aiCommentaryBody', isPuzzleMode ? kt("aiPuzzleDisabled") : kt("aiCommentaryIdle"));
+        setTxt('aiCommentaryBody', kt("aiCommentaryIdle"));
       }
       renderAiMistakesList();
     }
 
-    function switchRightPanelTab(tab) {
-      const isAi = (tab === 'ai');
-      const tabAi = document.getElementById('rightTabAi');
-      const tabSgf = document.getElementById('rightTabSgf');
-      const studio = document.getElementById('aiAnalysisStudio');
-      const sgfWrap = document.getElementById('sgfPanelWrap');
+    function updateAiBoardPillsUI() {
+      document.querySelectorAll('#aiSizePills .ai-mini-pill').forEach(btn => {
+        btn.classList.toggle('active', parseInt(btn.dataset.size, 10) === BOARD_SIZE);
+      });
+      document.querySelectorAll('#aiKomiPills .ai-mini-pill').forEach(btn => {
+        const km = parseFloat(btn.dataset.komi);
+        btn.classList.toggle('active', Math.abs(km - GAME_KOMI) < 0.05);
+        if (km === 0) btn.innerText = currentLang === 'zh' ? "贴 0" : "Komi 0";
+      });
+    }
 
-      if (tabAi) tabAi.classList.toggle('active', isAi);
-      if (tabSgf) tabSgf.classList.toggle('active', !isAi);
-      if (studio) studio.hidden = !isAi;
-      if (sgfWrap) sgfWrap.hidden = isAi;
+    function captureWorkspaceSnapshot(mode) {
+      return {
+        boardSize: BOARD_SIZE,
+        komi: GAME_KOMI,
+        moves: moves.map(m => ({ x: m.x, y: m.y, c: m.c })),
+        curMove,
+        setupB: sgfSetupB.map(p => [p[0], p[1]]),
+        setupW: sgfSetupW.map(p => [p[0], p[1]]),
+        vsAI,
+        aiLevel,
+        playerColor,
+        aiColor,
+        isPuzzleMode,
+        curPuzzleIdx,
+        aiReviewPB,
+        aiReviewPW,
+        aiReviewData: mode === 'ai' ? aiReviewData.slice() : [],
+        aiMainLineBackup: (mode === 'ai' && aiMainLineBackup)
+          ? {
+              moves: aiMainLineBackup.moves.map(m => ({ x: m.x, y: m.y, c: m.c })),
+              curMove: aiMainLineBackup.curMove,
+              reviewData: aiMainLineBackup.reviewData.slice()
+            }
+          : null
+      };
+    }
 
-      if (isAi && !aiAnalysisOn) {
-        aiAnalysisOn = true;
-        updateAiStudioLabels();
-        if (!isPuzzleMode) {
-          runLiveBoardAnalysis(true);
-        }
+    function restoreWorkspaceSnapshot(snap, mode) {
+      gameSessionId++;
+      isAIThinking = false;
+      clearPuzzleTimers();
+      hidePassNotice();
+      clearCaptureEffects();
+      estActive = false;
+      estOwnership = null;
+      const estBtn = document.getElementById('estBtn');
+      if (estBtn) estBtn.classList.remove('active-est');
+      const estPanel = document.getElementById('estPanel');
+      if (estPanel) estPanel.hidden = true;
+
+      BOARD_SIZE = snap.boardSize || 9;
+      GAME_KOMI = typeof snap.komi === 'number' ? snap.komi : (BOARD_SIZE < 9 ? 0 : 7.5);
+      GRID_SIZE = (canvas.width || 660) / (BOARD_SIZE + 1);
+      MARGIN = GRID_SIZE;
+      sgfSetupB = (snap.setupB || []).map(p => [p[0], p[1]]);
+      sgfSetupW = (snap.setupW || []).map(p => [p[0], p[1]]);
+      moves = (snap.moves || []).map(m => ({ x: m.x, y: m.y, c: m.c }));
+      curMove = Math.max(0, Math.min(snap.curMove || 0, moves.length));
+
+      if (mode === 'kifu') {
+        vsAI = Boolean(snap.vsAI);
+        aiLevel = snap.aiLevel || 1;
+        playerColor = snap.playerColor || 1;
+        aiColor = snap.aiColor || 2;
+        isPuzzleMode = Boolean(snap.isPuzzleMode);
+        curPuzzleIdx = snap.curPuzzleIdx || 0;
+        const szSel = document.getElementById('boardSizeSelect');
+        if (szSel) szSel.value = String(BOARD_SIZE);
+        const opSel = document.getElementById('opponentSelect');
+        if (opSel) opSel.value = isPuzzleMode ? 'puzzle' : (vsAI ? 'ai' : 'human');
+        const pzBar = document.getElementById('puzzleCtrlBar');
+        if (pzBar) pzBar.style.display = isPuzzleMode ? 'block' : 'none';
+        updateSetupDrawerUI();
       } else {
-        updateAiStudioLabels();
+        vsAI = false;
+        isPuzzleMode = false;
+        aiReviewPB = snap.aiReviewPB || "";
+        aiReviewPW = snap.aiReviewPW || "";
+        aiReviewData = (snap.aiReviewData || []).slice();
+        aiMainLineBackup = snap.aiMainLineBackup
+          ? {
+              moves: snap.aiMainLineBackup.moves.map(m => ({ x: m.x, y: m.y, c: m.c })),
+              curMove: snap.aiMainLineBackup.curMove,
+              reviewData: snap.aiMainLineBackup.reviewData.slice()
+            }
+          : null;
+      }
+
+      rebuildBoardToMove(curMove);
+      syncMetaNames();
+      if (mode === 'ai') {
+        updateAiVarBannerUI();
+        renderAiReviewStats();
+        renderAiWinrateGraph();
+        renderAiMistakesList();
       }
     }
 
-    function toggleAiAnalysisMode() {
-      aiAnalysisOn = !aiAnalysisOn;
-      if (aiAnalysisOn) {
-        switchRightPanelTab('ai');
-        if (!isPuzzleMode) {
-          runLiveBoardAnalysis(true);
+    function mountBoardWorkspace(target) {
+      const host = document.getElementById('boardCanvasHost');
+      const kifuSlot = document.getElementById('kifuBoardSlot');
+      const aiSlot = document.getElementById('aiBoardSlot');
+
+      if (target === 'ai') {
+        if (host && aiSlot && host.parentElement !== aiSlot) {
+          aiSlot.appendChild(host);
         }
-      } else {
-        aiLiveRunToken++;
-        aiLiveCands = [];
-        aiHoverCand = null;
-        updateAiStudioLabels();
-        drawBoard();
+        if (activeBoardWorkspace !== 'ai') {
+          savedPlayWorkspace = captureWorkspaceSnapshot('kifu');
+          activeBoardWorkspace = 'ai';
+          aiAnalysisOn = true;
+          if (savedAiWorkspace) {
+            restoreWorkspaceSnapshot(savedAiWorkspace, 'ai');
+          } else {
+            vsAI = false;
+            isPuzzleMode = false;
+            aiReviewPB = "";
+            aiReviewPW = "";
+            GAME_KOMI = 7.5;
+            initGameEngine(9);
+            syncMetaNames();
+          }
+          updateAiStudioLabels();
+          runLiveBoardAnalysis(true);
+        } else {
+          aiAnalysisOn = true;
+          updateAiStudioLabels();
+          if (!aiLiveEval) runLiveBoardAnalysis(true);
+        }
+      } else if (target === 'kifu') {
+        if (host && kifuSlot && host.parentElement !== kifuSlot) {
+          kifuSlot.appendChild(host);
+        }
+        if (activeBoardWorkspace !== 'kifu') {
+          aiReviewCancelToken++;
+          aiLiveRunToken++;
+          aiReviewRunning = false;
+          savedAiWorkspace = captureWorkspaceSnapshot('ai');
+          activeBoardWorkspace = 'kifu';
+          aiAnalysisOn = false;
+          aiLiveCands = [];
+          aiHoverCand = null;
+          if (savedPlayWorkspace) {
+            restoreWorkspaceSnapshot(savedPlayWorkspace, 'kifu');
+          }
+          drawBoard();
+        }
       }
+    }
+
+    function setAiReviewSize(size) {
+      if (activeBoardWorkspace !== 'ai') return;
+      const sz = parseInt(size, 10) || 9;
+      GAME_KOMI = sz < 9 ? 0 : 7.5;
+      aiReviewPB = "";
+      aiReviewPW = "";
+      initGameEngine(sz);
+      syncMetaNames();
+      updateAiStudioLabels();
+      runLiveBoardAnalysis(true);
+    }
+
+    function setAiReviewKomi(komi) {
+      if (activeBoardWorkspace !== 'ai') return;
+      GAME_KOMI = parseFloat(komi);
+      if (Number.isNaN(GAME_KOMI)) GAME_KOMI = 7.5;
+      if (typeof kgEvalCache !== 'undefined' && kgEvalCache.clear) kgEvalCache.clear();
+      exportSgfToBox();
+      updateAiStudioLabels();
+      runLiveBoardAnalysis(true);
+    }
+
+    function loadAiSgfFromBox() {
+      if (activeBoardWorkspace !== 'ai') switchMainView('ai');
+      stopAutoPlay();
+      const box = document.getElementById('aiSgfInput');
+      const sgf = box ? box.value.trim() : "";
+      const parsed = parseSgfText(sgf);
+      if (parsed.moves.length === 0 && parsed.setupB.length === 0 && parsed.setupW.length === 0) {
+        showToast(kt("sgfLoadErr"));
+        return;
+      }
+      aiReviewPB = parsed.pb || "";
+      aiReviewPW = parsed.pw || "";
+      GAME_KOMI = typeof parsed.komi === 'number' ? parsed.komi : (parsed.size < 9 ? 0 : 7.5);
+      vsAI = false;
+      isPuzzleMode = false;
+      initGameEngine(parsed.size, parsed.setupB, parsed.setupW);
+      moves = parsed.moves;
+      rebuildBoardToMove(moves.length);
+      syncMetaNames();
+      updateAiStudioLabels();
+      runLiveBoardAnalysis(true);
+      showToast(kt("sgfLoadOk").replace("{n}", moves.length));
+    }
+
+    function handleAiSgfFileUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const content = String(evt.target.result || "").trim();
+        const box = document.getElementById('aiSgfInput');
+        if (box) box.value = content;
+        loadAiSgfFromBox();
+      };
+      reader.readAsText(file, "UTF-8");
+      e.target.value = "";
+    }
+
+    function clearAiReviewBoard() {
+      if (activeBoardWorkspace !== 'ai') return;
+      aiReviewPB = "";
+      aiReviewPW = "";
+      initGameEngine(BOARD_SIZE);
+      syncMetaNames();
+      updateAiStudioLabels();
+      runLiveBoardAnalysis(true);
+      showToast(kt("aiClearedToast"));
+    }
+
+    function openCurrentGameInAiStudio() {
+      const sgf = exportSgfToBox();
+      switchMainView('ai');
+      const box = document.getElementById('aiSgfInput');
+      if (box) box.value = sgf;
+      const parsed = parseSgfText(sgf);
+      if (parsed.moves.length > 0 || parsed.setupB.length > 0 || parsed.setupW.length > 0) {
+        loadAiSgfFromBox();
+        showToast(kt("aiSentToStudioToast"));
+      }
+    }
+
+    function importSavedPlayGameIntoAi() {
+      const playSgfEl = document.getElementById('sgfInput');
+      const sgf = playSgfEl ? playSgfEl.value.trim() : "";
+      const parsed = parseSgfText(sgf);
+      if (parsed.moves.length === 0 && parsed.setupB.length === 0 && parsed.setupW.length === 0) {
+        showToast(kt("aiImportEmptyToast"));
+        return;
+      }
+      const box = document.getElementById('aiSgfInput');
+      if (box) box.value = sgf;
+      loadAiSgfFromBox();
     }
 
     function setAiAnalysisTier(tier) {
@@ -8842,12 +9226,17 @@
     }
 
     function exportSgfToBox() {
-      const pb = sanitizeSgfField(document.getElementById('metaPB').value) || (vsAI && aiColor === 1 ? getAIName(aiLevel) : "Black");
-      const pw = sanitizeSgfField(document.getElementById('metaPW').value) || (vsAI && aiColor === 2 ? getAIName(aiLevel) : "White");
+      const isAiWs = (activeBoardWorkspace === 'ai');
+      const pb = isAiWs
+        ? (sanitizeSgfField(aiReviewPB) || "Black")
+        : (sanitizeSgfField(document.getElementById('metaPB').value) || (vsAI && aiColor === 1 ? getAIName(aiLevel) : "Black"));
+      const pw = isAiWs
+        ? (sanitizeSgfField(aiReviewPW) || "White")
+        : (sanitizeSgfField(document.getElementById('metaPW').value) || (vsAI && aiColor === 2 ? getAIName(aiLevel) : "White"));
       let sgf = `(;GM[1]FF[4]SZ[${BOARD_SIZE}]KM[${GAME_KOMI}]PB[${pb}]PW[${pw}]`;
 
-      const setupB = (isPuzzleMode && PUZZLE_BANK[curPuzzleIdx]) ? (PUZZLE_BANK[curPuzzleIdx].b || []) : sgfSetupB;
-      const setupW = (isPuzzleMode && PUZZLE_BANK[curPuzzleIdx]) ? (PUZZLE_BANK[curPuzzleIdx].w || []) : sgfSetupW;
+      const setupB = (!isAiWs && isPuzzleMode && PUZZLE_BANK[curPuzzleIdx]) ? (PUZZLE_BANK[curPuzzleIdx].b || []) : sgfSetupB;
+      const setupW = (!isAiWs && isPuzzleMode && PUZZLE_BANK[curPuzzleIdx]) ? (PUZZLE_BANK[curPuzzleIdx].w || []) : sgfSetupW;
       if (setupB.length) {
         sgf += "AB" + setupB.map(([x, y]) => `[${String.fromCharCode(97 + x)}${String.fromCharCode(97 + y)}]`).join("");
       }
@@ -8867,7 +9256,14 @@
         }
       }
       sgf += ")";
-      document.getElementById('sgfInput').value = sgf;
+      const targetBox = document.getElementById(isAiWs ? 'aiSgfInput' : 'sgfInput');
+      if (targetBox) {
+        if (isAiWs && moves.length === 0 && setupB.length === 0 && setupW.length === 0) {
+          targetBox.value = "";
+        } else {
+          targetBox.value = sgf;
+        }
+      }
       return sgf;
     }
 
@@ -8878,6 +9274,7 @@
       const setupW = [];
       const list = [];
       let pb = "", pw = "";
+      let komi = null;
 
       const expandSgfPoint = (val, targetArr) => {
         const s = val.trim().toLowerCase();
@@ -8897,7 +9294,7 @@
 
       // Parse main-line tree only (ignores sibling variations and safely skips comments/escaped brackets)
       let i = str.indexOf('(');
-      if (i < 0) return { size: sz, moves: list, setupB, setupW, pb, pw };
+      if (i < 0) return { size: sz, moves: list, setupB, setupW, pb, pw, komi };
       const stack = [];
 
       while (i < str.length) {
@@ -8961,6 +9358,9 @@
           if (prop === 'SZ') {
             const parsedSz = parseInt(vals[0], 10);
             if ([5, 7, 9, 13, 19].includes(parsedSz)) sz = parsedSz;
+          } else if (prop === 'KM' && komi === null) {
+            const parsedKm = parseFloat(vals[0]);
+            if (!Number.isNaN(parsedKm) && parsedKm >= 0 && parsedKm <= 25) komi = parsedKm;
           } else if (prop === 'PB' && !pb) {
             pb = vals[0].trim();
           } else if (prop === 'PW' && !pw) {
@@ -8986,7 +9386,7 @@
         i++;
       }
 
-      return { size: sz, moves: list, setupB, setupW, pb, pw };
+      return { size: sz, moves: list, setupB, setupW, pb, pw, komi };
     }
 
     function handleSgfFileUpload(e) {
